@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>MyMoney</title>
 <link rel="icon" type="image/png" href="mm-icon.png"><link rel="apple-touch-icon" sizes="180x180" href="mm-touch-v2.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -186,7 +186,9 @@ select.field{appearance:none;-webkit-appearance:none;padding-inline-end:34px;bac
 .acct-pill:active{transform:scale(.97)}
 .acct-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct-pill svg.i{width:16px;height:16px;color:var(--ink2)}
-#v-home{touch-action:pan-y pinch-zoom}
+#v-home{touch-action:pan-y}
+html,body{touch-action:pan-x pan-y}
+button,a,input,select,textarea,label{touch-action:manipulation}
 /* on touch screens periods change by swiping, so the arrows go */
 @media (pointer:coarse){#prevP,#nextP{visibility:hidden;pointer-events:none}}
 .pnav{display:flex;align-items:center;justify-content:space-between;margin:-6px 0 -2px;touch-action:pan-y}

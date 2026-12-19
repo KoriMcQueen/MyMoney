@@ -1437,3 +1437,7 @@ function start(d) {
 addEventListener('claude:export', e => { try { e.detail.setRows('#txlist', filtered().map(t => ({ 'תאריך': t.d, 'סוג': { e: 'הוצאה', i: 'הכנסה', x: 'העברה' }[t.t], 'סכום': t.a, 'קטגוריה': (catById(t.c) || {}).name || '', 'חשבון': (acctById(t.ac) || {}).name || '', 'הערה': t.n || '' }))); } catch {} });
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 }
+
+/* no pinch / double-tap zoom (iOS ignores user-scalable=no in some contexts) */
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
