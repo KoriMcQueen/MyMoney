@@ -285,6 +285,7 @@ function fitHome() {
   });
 }
 addEventListener('resize', () => { if (document.documentElement.classList.contains('homefit')) fitHome(); });
+document.addEventListener('touchmove', e => { if (document.documentElement.classList.contains('homefit') && e.cancelable && !e.target.closest('.sheet,.pop,.scrim,.dlg,dialog,.toast')) e.preventDefault(); }, { passive: false });
 function renderHome() {
   const p = curPeriod(), set = acctSet();
   $('#pText').textContent = periodLabel(p);
