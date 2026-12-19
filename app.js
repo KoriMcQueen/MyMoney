@@ -274,6 +274,17 @@ function ringSvg(pct, color) {
   const r = 15, c = 2 * Math.PI * r, f = Math.min(1, pct) * c;
   return `<svg class="r" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="${r}" fill="none" stroke="var(--fill)" stroke-width="3"/><circle cx="17" cy="17" r="${r}" fill="none" stroke="${pct > 1 ? 'var(--red)' : color}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${f.toFixed(2)} ${c.toFixed(2)}"/></svg>`;
 }
+// empty home: shrink the fill so the page is exactly one screen (iOS viewport units can overshoot)
+function fitHome() {
+  const r = document.documentElement; r.style.setProperty('--hadj', '0px');
+  requestAnimationFrame(() => {
+    if (!r.classList.contains('homefit')) return;
+    const o = document.scrollingElement.scrollHeight - innerHeight;
+    if (o > 0) r.style.setProperty('--hadj', o + 'px');
+    window.scrollTo(0, 0);
+  });
+}
+addEventListener('resize', () => { if (document.documentElement.classList.contains('homefit')) fitHome(); });
 function renderHome() {
   const p = curPeriod(), set = acctSet();
   $('#pText').textContent = periodLabel(p);
@@ -314,7 +325,7 @@ function renderHome() {
   const rows = cats.map(c => ({ c, v: T.byCat.get(c.id) || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   $('#brkH').textContent = type === 'e' ? 'הוצאות לפי קטגוריה' : 'הכנסות לפי קטגוריה';
   const showBud = type === 'e' && p.mode === 'month';
-  if (document.documentElement.classList.toggle('homefit', Store.ready && !rows.length)) window.scrollTo(0, 0);
+  if (document.documentElement.classList.toggle('homefit', Store.ready && !rows.length)) fitHome();
   $('#brk').innerHTML = !Store.ready && !S.tx.length ? '<div class="loading"><i></i>טוען את הנתונים…</div>' : rows.length ? rows.map(({ c, v }) => {
     const b = showBud && S.budgets[c.id];
     const w = v / rows[0].v * 100;
