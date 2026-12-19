@@ -163,7 +163,12 @@ select.field{appearance:none;-webkit-appearance:none;padding-inline-end:34px;bac
 .arrbar .t b{display:block;color:var(--ink);font-size:15.5px}
 .arrbar .btn{min-height:40px;padding:0 14px;font-size:15px}
 .arranging main{padding-top:calc(var(--sat) + 86px)}
-@media (max-width:959px){.home .left,.home .right{display:contents}.mast{order:-2}.welcome{order:-1}}
+@media (max-width:959px){.home .left,.home .right{display:contents}.mast{order:-2}.welcome{order:-1}
+ /* phone home: fill the screen, the category card takes the slack so nothing floats in an empty band */
+ section.home{display:flex;flex-direction:column;align-items:stretch;gap:14px;min-height:calc(100dvh - var(--sat) - var(--sab) - 115px)}
+ section.home .brkcard{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+ .home .brkcard .brk{align-self:stretch}
+ .mast{padding-top:10px}}
 .home{display:grid;gap:14px;align-items:start}
 @media (min-width:960px){.home .left,.home .right{display:grid;gap:14px;align-content:start}}
 .mast{display:grid;gap:0}
@@ -317,7 +322,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-inline-end:34px;bac
 <section id="v-home" class="home">
   <header class="mast">
     <div class="hbar">
-      <div class="brand" data-keep><img class="logo" src="mm-logo.png" alt="MyMoney" width="240" height="117"></div>
+      <div class="brand" data-keep><img class="logo" src="mm-logo.png" alt="MyMoney" width="240" height="114"></div>
     </div>
     <div class="pnav" id="pnav">
       <button id="prevP" aria-label="התקופה הקודמת"><svg class="i" data-ui="chevron-right"></svg></button>
