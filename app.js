@@ -3,6 +3,11 @@
 'use strict';
 const C = window.Core, BANK = window.ICON_BANK || {}, UI = window.UI_ICONS || {};
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+// home-screen app: scroll inside <main> so iOS shows no page scroll indicator
+const APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /[?&]app=1/.test(location.search);
+if (APP) document.documentElement.classList.add('app');
+const SC = () => APP ? document.querySelector('main') : document.scrollingElement;
+const toTop = () => { window.scrollTo(0, 0); const e = SC(); if (e) e.scrollTop = 0; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const svg = (k, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${(BANK[k] && BANK[k].s) || UI[k] || UI['circle-alert'] || ''}</svg>`;
 const icoBox = (icon, color, cls = '') => `<span class="ic ${cls}" style="--c:${esc(color)}">${svg(icon)}</span>`;
@@ -279,9 +284,9 @@ function fitHome() {
   const r = document.documentElement; r.style.setProperty('--hadj', '0px');
   requestAnimationFrame(() => {
     if (!r.classList.contains('homefit')) return;
-    const o = document.scrollingElement.scrollHeight - innerHeight;
+    const sc = SC(), o = sc.scrollHeight - (APP ? sc.clientHeight : innerHeight);
     if (o > 0) r.style.setProperty('--hadj', o + 'px');
-    window.scrollTo(0, 0);
+    toTop();
   });
 }
 addEventListener('resize', () => { if (document.documentElement.classList.contains('homefit')) fitHome(); });
@@ -738,7 +743,7 @@ function go(tab) {
   ui.tab = tab; if (location.hash !== '#' + tab) history.replaceState(null, '', tab === 'home' ? location.pathname + location.search : '#' + tab);
   render();
   // reset scroll now and again after layout settles (iOS keeps the old offset otherwise)
-  const top = () => { window.scrollTo(0, 0); const se = document.scrollingElement; if (se) se.scrollTop = 0; };
+  const top = toTop;
   top(); requestAnimationFrame(() => requestAnimationFrame(top));
 }
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['tx', 'insights', 'settings', 'home'].includes(h) && h !== ui.tab) { ui.tab = h; render(); } });
@@ -1379,7 +1384,7 @@ function arrange(page) {
     t.innerHTML = `${icoBox(b.dataset.icon || 'circle-ellipsis', 'var(--tint)')}<span class="nm">${esc(b.dataset.title)}</span><button class="mv" data-d="-1" aria-label="הזזה למעלה"><svg class="i" viewBox="0 0 24 24">${UI['chevron-up']}</svg></button><button class="mv" data-d="1" aria-label="הזזה למטה"><svg class="i" viewBox="0 0 24 24">${UI['chevron-down']}</svg></button><svg class="i grip" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></g></svg>`;
     b.append(t);
   }
-  paint(); window.scrollTo(0, 0);
+  paint(); toTop();
   // FLIP: blocks glide to their new places
   const flip = (fn, except) => {
     const r0 = new Map(blocks.map(b => [b, b.getBoundingClientRect().top]));

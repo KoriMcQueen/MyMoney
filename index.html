@@ -53,6 +53,9 @@ input,textarea{caret-color:var(--tint)}
 .app{min-height:100dvh;display:flex;flex-direction:column}
 main{flex:1;width:100%;max-width:1180px;margin-inline:auto;padding:calc(var(--sat) + 8px) 16px calc(var(--sab) + 160px)}
 html{scroll-padding-bottom:calc(var(--sab) + 160px)}
+html.app,html.app body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.app .txhead{top:calc(-8px - var(--sat))}
+html.app main{position:fixed;inset:0;max-width:none;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scroll-padding-bottom:calc(var(--sab) + 160px)}
 .loading{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink2);padding:28px;font-size:14px}
 .loading i{width:16px;height:16px;border-radius:50%;border:2px solid var(--fill);border-top-color:var(--tint);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -171,6 +174,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-inline-end:34px;bac
  section.home .brkcard{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
  .home .brkcard .brk{align-self:stretch}
   html.homefit{overflow:hidden;overscroll-behavior:none}
+  html.app.homefit main{overflow:hidden}
   html.homefit main{padding-bottom:calc(var(--sab) + 107px)}
  .mast{padding-top:10px}}
 .home{display:grid;gap:14px;align-items:start}
