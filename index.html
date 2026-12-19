@@ -180,6 +180,8 @@ select.field{appearance:none;-webkit-appearance:none;padding-inline-end:34px;bac
 .acct-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct-pill svg.i{width:16px;height:16px;color:var(--ink2)}
 #v-home{touch-action:pan-y pinch-zoom}
+/* on touch screens periods change by swiping, so the arrows go */
+@media (pointer:coarse){#prevP,#nextP{visibility:hidden;pointer-events:none}}
 .pnav{display:flex;align-items:center;justify-content:space-between;margin:-6px 0 -2px;touch-action:pan-y}
 .pnav h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em;text-align:center;flex:1;min-width:0;white-space:nowrap}
 .pnav h2 button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

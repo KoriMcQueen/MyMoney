@@ -1174,7 +1174,7 @@ $('#pLabel').addEventListener('click', e => {
     { v: 'today', l: 'חזרה להיום', icon: 'sun', sep: true }, { v: 'jump', l: 'מעבר לתאריך…', icon: 'calendar-days' }
   ], v => {
     if (v === 'range') { const p = curPeriod(); pickRange(p.mode === 'all' ? '' : p.from, p.mode === 'all' ? '' : p.to, (f, t) => { if (!f || !t) return; ui.mode = 'range'; ui.custom = { from: f, to: t }; ui.sel = null; render(); }); }
-    else if (v === 'today') { ui.anchor = today(); if (ui.mode === 'all' || ui.mode === 'range') ui.mode = 'month'; ui.sel = null; render(); }
+    else if (v === 'today') { ui.anchor = today(); ui.mode = 'day'; ui.sel = null; render(); }
     else if (v === 'jump') pickDate('מעבר לתאריך', ui.anchor, d => { ui.anchor = d; if (ui.mode === 'all' || ui.mode === 'range') ui.mode = 'day'; ui.sel = null; render(); });
     else set(v);
   });
