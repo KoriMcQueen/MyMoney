@@ -1135,7 +1135,15 @@ async function download(name, text, type) {
   try { await navigator.clipboard.writeText(text); toast('אין כאן אפשרות להוריד קבצים, אז התוכן הועתק ללוח'); } catch { toast('לא הצלחתי להוריד או להעתיק את הקובץ'); }
 }
 // the home-screen version keeps working offline
-if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) {
+  // a new version takes over: reload once so the screen shows it
+  const had = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded && !sheets.length) { reloaded = true; location.reload(); } });
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    // check for an update whenever the app comes back to the screen
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {}));
+}
 const stamp = () => today().replace(/-/g, '');
 function doImport(text) {
   const before = new Set(S.tx.map(t => t.id));
