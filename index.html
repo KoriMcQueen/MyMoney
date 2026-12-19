@@ -206,6 +206,21 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 .pnav>button:not(:disabled):active{background:var(--fill)}
 .pnav>button:disabled{color:var(--ink3);opacity:.5;cursor:default}
 @media (hover:hover){.pnav>button:not(:disabled):hover{color:var(--ink);background:var(--fill)}}
+/* masthead: logo on one side, period on the other */
+.mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-inline:4px}
+.hbar{padding:0;justify-content:flex-start;flex:none}
+.brand .logo{height:30px}
+.mast .pnav{margin:0;flex:0 1 auto;min-width:0;justify-content:flex-end;gap:4px}
+.mast .pnav h2{flex:0 1 auto;text-align:end;font-size:20px}
+.mast .pnav h2 button{padding:2px 6px}
+@media (pointer:coarse){.mast #prevP,.mast #nextP{display:none}}
+.pnav>.gotoday{flex:none;display:inline-flex;align-items:center;gap:5px;width:auto;height:34px;padding:0 12px 0 11px;border-radius:17px;font:600 14px/1 var(--font);color:var(--tint);background:color-mix(in srgb,var(--tint) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 28%,transparent);animation:gtIn .32s var(--ease)}
+.pnav>.gotoday[hidden]{display:none}
+.gotoday svg.i{width:16px;height:16px}
+.pnav>.gotoday:active{transform:scale(.94);background:color-mix(in srgb,var(--tint) 22%,transparent)}
+@keyframes gtIn{from{opacity:0;transform:scale(.85)}}
+@media (prefers-reduced-motion:reduce){.gotoday{animation:none}}
+
 
 /* hero: the one number this app is for */
 .hero{position:relative;overflow:hidden;border-radius:var(--rl);padding:16px 20px 18px;background:var(--hero);box-shadow:var(--shadow),inset 0 0 0 1px var(--line)}
@@ -338,6 +353,7 @@ button,a,input,select,textarea,label{touch-action:manipulation}
       <button id="prevP" aria-label="התקופה הקודמת"><svg class="i" data-ui="chevron-right"></svg></button>
       <h2><button id="pLabel" aria-haspopup="menu" aria-expanded="false"><span id="pText"></span></button></h2>
       <button id="nextP" aria-label="התקופה הבאה"><svg class="i" data-ui="chevron-left"></svg></button>
+      <button id="goToday" class="gotoday" aria-label="חזרה להיום" hidden><svg class="i" data-ui="calendar-days"></svg><span>היום</span></button>
     </div>
   </header>
   <div class="left">

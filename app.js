@@ -294,6 +294,7 @@ document.addEventListener('touchmove', e => { if (document.documentElement.class
 function renderHome() {
   const p = curPeriod(), set = acctSet();
   $('#pText').textContent = periodLabel(p);
+  $('#goToday').hidden = p.mode === 'day' && p.from === today();
   const nav = p.mode !== 'all' && p.mode !== 'range';
   $('#prevP').disabled = !nav; $('#nextP').disabled = !nav;
   const a = ui.acct && acctById(ui.acct), ab = $('#acctBtn');
@@ -1185,6 +1186,12 @@ const step = dir => {
   for (const el of [$('#pText'), $('#balCard'), $('#pace'), $('#ring'), $('#brk')]) { if (!el) continue; el.classList.remove('swap-l', 'swap-r'); void el.offsetWidth; el.classList.add(from); }
 };
 $('#prevP').onclick = () => step(-1); $('#nextP').onclick = () => step(1);
+$('#goToday').onclick = () => {
+  const dir = curPeriod().from > today() ? -1 : 1; ui.anchor = today(); ui.mode = 'day'; ui.sel = null; render();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const from = (dir > 0) === isLtr() ? 'swap-r' : 'swap-l';
+  for (const el of [$('#pText'), $('#balCard'), $('#ring'), $('#brk')]) { if (!el) continue; el.classList.remove('swap-l', 'swap-r'); void el.offsetWidth; el.classList.add(from); }
+};
 $('#pLabel').addEventListener('click', e => {
   const m = ui.mode, set = v => { ui.mode = v; ui.sel = null; ui.anchor = ui.anchor || today(); render(); };
   openMenu(e.currentTarget, [
