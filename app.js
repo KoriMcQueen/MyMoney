@@ -314,6 +314,7 @@ function renderHome() {
   const rows = cats.map(c => ({ c, v: T.byCat.get(c.id) || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   $('#brkH').textContent = type === 'e' ? 'הוצאות לפי קטגוריה' : 'הכנסות לפי קטגוריה';
   const showBud = type === 'e' && p.mode === 'month';
+  document.documentElement.classList.toggle('homefit', Store.ready && !rows.length);
   $('#brk').innerHTML = !Store.ready && !S.tx.length ? '<div class="loading"><i></i>טוען את הנתונים…</div>' : rows.length ? rows.map(({ c, v }) => {
     const b = showBud && S.budgets[c.id];
     const w = v / rows[0].v * 100;
@@ -718,6 +719,7 @@ function render() {
   requestAnimationFrame(() => window.placeTabPill?.());
   for (const id of ['home', 'tx', 'insights', 'settings']) $('#v-' + id).hidden = ui.tab !== id;
   $('#fab').hidden = ui.tab !== 'home';
+  document.documentElement.classList.remove('homefit');
   if (ui.tab === 'home') renderHome(); else if (ui.tab === 'tx') renderTx(); else if (ui.tab === 'insights') renderInsights(); else renderSettings();
 }
 function go(tab) {
