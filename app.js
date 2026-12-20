@@ -309,7 +309,7 @@ function renderHome() {
   const until = bd || (p.mode === 'all' ? '9999-12-31' : p.to);
   const bal = C.balance(S, until, set);
   rollTo($('#balV'), bal, moneyHero);
-  $('#balK').textContent = bd ? (bd === t0 ? 'יתרה נכון להיום' : 'יתרה ב-' + dfDM.format(D(bd))) : p.mode === 'all' ? 'יתרה כוללת' : p.to === t0 ? 'יתרה נכון להיום' : 'יתרה ב-' + dfDM.format(D(p.to));
+  $('#balK').textContent = bd ? (bd === t0 ? 'יתרה נכון להיום' : 'יתרה ב-' + dfDM.format(D(bd))) : p.mode === 'all' ? 'יתרה כוללת' : p.mode === 'day' ? 'יתרה' : p.to === t0 ? 'יתרה נכון להיום' : 'יתרה ב-' + dfDM.format(D(p.to));
   // second line: the other date that matters (today, or the next card charge)
   const note = $('#balNote'), shown = bd || (p.mode === 'all' ? null : p.to);
   if (shown && shown > t0) {
