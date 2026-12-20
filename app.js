@@ -717,7 +717,7 @@ function syncView() {
   const v = S.settings.view;
   if (!ui.viewApplied && (v || Store.ready)) {
     ui.viewApplied = true;
-    if (v) { if (v.mode) ui.mode = v.mode; if (v.custom) ui.custom = v.custom; if (v.mode === 'range' && !v.custom) ui.mode = 'month'; ui.balKind = v.bal || 'end'; ui.balPick = v.balPick || null; if (v.acct && acctById(v.acct)) ui.acct = v.acct; }
+    if (v) { if (v.mode) ui.mode = v.mode; if (v.custom) ui.custom = v.custom; if (v.mode === 'range' && !v.custom) ui.mode = 'month'; ui.balKind = v.bal === 'today' && !S.settings.balFollow ? 'end' : (v.bal || 'end'); S.settings.balFollow = 1; ui.balPick = v.balPick || null; if (v.acct && acctById(v.acct)) ui.acct = v.acct; }
   }
   const t0 = today(), k = ui.balKind || 'end';
   ui.balDate = k === 'today' ? t0 : k === 'bill' ? C.billingDate(+S.settings.billingDay, C.addDays(t0, 1)) : k === 'date' ? ui.balPick : null;
@@ -1220,9 +1220,9 @@ $('#balDateBtn').onclick = e => {
   const t0 = today(), bill = C.billingDate(+S.settings.billingDay, C.addDays(t0, 1)), k = ui.balKind || 'end';
   const custom = k === 'date' && ui.balPick;
   openMenu(e.currentTarget, [
+    { v: 'end', l: ui.mode === 'day' ? 'היום המוצג' : 'סוף התקופה המוצגת', icon: 'calendar-days', on: k === 'end' },
     { v: 'today', l: 'היום', sub: dfDM.format(D(t0)), icon: 'sun', on: k === 'today' },
     { v: 'bill', l: 'יום החיוב הבא', sub: dfDM.format(D(bill)), icon: 'credit-card', on: k === 'bill' },
-    { v: 'end', l: 'סוף התקופה המוצגת', icon: 'calendar-days', on: k === 'end' },
     { v: 'pick', l: custom ? 'תאריך אחר: ' + dfDM.format(D(ui.balPick)) : 'תאריך אחר…', icon: 'calendar-days', on: !!custom, sep: true }
   ], v => { if (v === 'pick') pickDate('יתרה נכון לתאריך', ui.balPick || bill, d => { ui.balKind = 'date'; ui.balPick = d; render(); }); else { ui.balKind = v; render(); } });
 };
