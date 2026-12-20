@@ -26,7 +26,8 @@
 --shadow:light-dark(0 1px 2px rgba(16,24,40,.04),0 0 0 1px rgba(255,255,255,.05));
 --ease:cubic-bezier(.16,1,.3,1);
 --fnum:"IBM Plex Sans","IBM Plex Sans Hebrew",-apple-system,BlinkMacSystemFont,sans-serif;--font:"IBM Plex Sans Hebrew","IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
---sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+--tbb:max(8px,calc(var(--sab) - 12px));--tbt:calc(var(--tbb) + 60px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=dark]{--hero:linear-gradient(165deg,#103127 0%,#0C1D17 52%,#11151B 100%)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -59,13 +60,13 @@ html.app main{position:fixed;inset:0;max-width:none;overflow-x:hidden;overflow-y
 .loading{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink2);padding:28px;font-size:14px}
 .loading i{width:16px;height:16px;border-radius:50%;border:2px solid var(--fill);border-top-color:var(--tint);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:6px 8px calc(var(--sab) + 6px);background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:.5px solid var(--sep)}
+.tabbar{position:fixed;inset-inline:16px;margin-inline:auto;max-width:440px;bottom:var(--tbb);z-index:30;display:flex;justify-content:space-around;padding:6px;border-radius:30px;border:.5px solid var(--sep);box-shadow:0 10px 30px rgba(0,0,0,.22),0 1px 3px rgba(0,0,0,.12);background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px)}
 .tab{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-size:11px;font-weight:500;color:var(--ink2);min-height:48px;justify-content:center}
 .tab[aria-current=page]{color:var(--tint)}
 /* sliding pill: follows the active tab, and the finger while dragging along the bar */
 .tabbar{touch-action:none;user-select:none;-webkit-user-select:none}
 .tab{position:relative;z-index:1;transition:color .2s,transform .2s var(--ease)}
-.tabpill{position:absolute;z-index:0;top:6px;left:0;height:48px;border-radius:16px;background:color-mix(in srgb,var(--tint) 12%,transparent);pointer-events:none;transition:transform .38s var(--ease),width .38s var(--ease),opacity .2s}
+.tabpill{position:absolute;z-index:0;top:6px;left:0;height:48px;border-radius:24px;background:color-mix(in srgb,var(--tint) 12%,transparent);pointer-events:none;transition:transform .38s var(--ease),width .38s var(--ease),opacity .2s}
 .tabbar.dragging .tabpill{transition:width .2s var(--ease);background:color-mix(in srgb,var(--tint) 18%,transparent)}
 .tabbar.dragging .tab{color:var(--ink2)}
 .tabbar.dragging .tab.hot{color:var(--tint);transform:scale(1.08)}
@@ -107,7 +108,7 @@ button.row:active,.row.tap:active{background:var(--fill)}
 .field{width:100%;min-height:44px;border-radius:12px;border:0;background:var(--fill);padding:0 14px;font-size:16px;outline:none}
 .field:focus{box-shadow:0 0 0 2px var(--tint)}
 select.field{appearance:none;-webkit-appearance:none;padding-inline-end:34px;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(-45deg,transparent 50%,var(--ink2) 50%);background-position:16px 50%,11px 50%;background-size:5px 5px;background-repeat:no-repeat}
-.toast{position:fixed;inset-inline:16px;bottom:calc(var(--sab) + 92px);z-index:80;margin-inline:auto;max-width:420px;background:light-dark(rgba(30,30,32,.94),rgba(58,58,60,.96));color:#fff;border-radius:14px;padding:12px 16px;font-size:15px;display:flex;align-items:center;gap:12px;transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.toast{position:fixed;inset-inline:16px;bottom:calc(var(--tbt) + 32px);z-index:80;margin-inline:auto;max-width:420px;background:light-dark(rgba(30,30,32,.94),rgba(58,58,60,.96));color:#fff;border-radius:14px;padding:12px 16px;font-size:15px;display:flex;align-items:center;gap:12px;transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
 .toast.on{transform:none;opacity:1;pointer-events:auto}
 .toast button{color:light-dark(#64D2FF,#64D2FF);font-weight:600;margin-inline-start:auto;min-height:32px}
 .banner{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--orange) 14%,var(--card));border-radius:var(--r);padding:10px 14px;font-size:14px;margin-bottom:12px}
@@ -170,12 +171,12 @@ select.field{appearance:none;-webkit-appearance:none;padding-inline-end:34px;bac
 .arranging main{padding-top:calc(var(--sat) + 86px)}
 @media (max-width:959px){.home .left,.home .right{display:contents}.mast{order:-2}.welcome{order:-1}
  /* phone home: fill the screen, the category card takes the slack so nothing floats in an empty band */
- section.home{display:flex;flex-direction:column;align-items:stretch;gap:14px;min-height:calc(100dvh - var(--sat) - var(--sab) - 115px - var(--hadj,0px))}
+ section.home{display:flex;flex-direction:column;align-items:stretch;gap:14px;min-height:calc(100dvh - var(--sat) - var(--tbt) - 55px - var(--hadj,0px))}
  section.home .brkcard{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
  .home .brkcard .brk{align-self:stretch}
   html.homefit{overflow:hidden;overscroll-behavior:none}
   html.app.homefit main{overflow:hidden}
-  html.homefit main{padding-bottom:calc(var(--sab) + 107px)}
+  html.homefit main{padding-bottom:calc(var(--tbt) + 47px)}
  .mast{padding-top:10px}}
 .home{display:grid;gap:14px;align-items:start}
 @media (min-width:960px){.home .left,.home .right{display:grid;gap:14px;align-content:start}}
@@ -320,7 +321,7 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 .brk .pct{font-size:12.5px;color:var(--ink2);text-align:end}
 
 /* add controls: two solid round buttons, transfer small between them */
-.fab{position:fixed;z-index:25;left:50%;bottom:calc(var(--sab) + 78px);transform:translateX(-50%);direction:ltr;display:flex;align-items:center;gap:18px}
+.fab{position:fixed;z-index:25;left:50%;bottom:calc(var(--tbt) + 18px);transform:translateX(-50%);direction:ltr;display:flex;align-items:center;gap:18px}
 .fab button{display:grid;place-items:center;border-radius:50%;transition:transform .2s var(--ease),box-shadow .2s,background .2s}
 .fb{width:58px;height:58px;color:#fff;background:var(--c);box-shadow:0 8px 20px -8px color-mix(in srgb,var(--c) 75%,transparent),0 1px 2px rgba(5,10,20,.2)}
 .fb.minus{--c:#E5484D}.fb.plus{--c:#12A36F}
