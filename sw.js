@@ -1,5 +1,5 @@
 // MyMoney offline cache: network first so updates arrive, cache when offline
-const CACHE = 'mymoney-v16';
+const CACHE = 'mymoney-v17';
 const SHELL = ['./', 'index.html', 'app.js', 'core.js', 'icons.js', 'i18n.js', 'mm-logo.png', 'mm-icon.png', 'mm-touch-v2.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(p => new Request(p, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
