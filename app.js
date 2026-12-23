@@ -788,7 +788,12 @@ function openEntry({ type = 'e', cat = null, tx = null, preset = null } = {}) {
       el.innerHTML = head(ttl2, 'ביטול', tx ? 'שמירה' : '') + `<div class="body qa">
         <div class="amt ${dr.t}" id="amtView" aria-live="polite"><span class="num"><span class="cur">₪</span>${esc(amtTxt)}</span></div>
         <div class="pick">${dr.t === 'x'
-          ? `<button class="chip" data-pa="ac">${a ? icoBox(a.icon, a.color) + esc(a.name) : 'מחשבון…'}</button><svg class="xarrow" viewBox="0 0 24 24" role="img" aria-label="אל"><path d="M5 12h14M13 6l6 6-6 6"/></svg><button class="chip" data-pa="to">${b ? icoBox(b.icon, b.color) + esc(b.name) : 'לחשבון…'}</button>`
+          ? (() => {
+            // chips keep their places; tapping the arrow flips the direction (dr.xrev = arrow points back)
+            const ca = `<button class="chip" data-pa="ac">${a ? icoBox(a.icon, a.color) + esc(a.name) : 'מחשבון…'}</button>`, cb = `<button class="chip" data-pa="to">${b ? icoBox(b.icon, b.color) + esc(b.name) : 'לחשבון…'}</button>`;
+            const arrow = `<button class="xarrowb" data-swapx aria-label="החלפת כיוון ההעברה"><svg class="xarrow${dr.xrev ? ' rev' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
+            return dr.xrev ? cb + arrow + ca : ca + arrow + cb;
+          })()
           : `${step === 'keys' && c ? `<button class="chip" data-step="cats">${icoBox(c.icon, c.color) + esc(c.name)}</button>` : ''}<button class="chip" data-pa="ac">${a ? icoBox(a.icon, a.color) + esc(a.name) : 'חשבון'}</button>`}</div>
         <div class="dates" role="group" aria-label="תאריך">${dateChips.map(([l, v]) => `<button class="chip${dr.d === v ? ' on' : ''}" data-dt="${v}">${esc(l)}</button>`).join('')}<button class="chip${custom ? ' on' : ''}" data-cal="1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI['calendar-days']}</svg>${custom ? esc(dfShort.format(D(dr.d))) : 'תאריך אחר'}</button></div>
         <div class="rep">${!tx || !tx.ex ? `<button class="chip${dr.rep ? ' on' : ''}" data-rep="1" aria-pressed="${!!dr.rep}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI.repeat}</svg>חוזר כל חודש</button>${dr.rep ? `<button class="chip" data-repend="1">${dr.repEnd ? 'עד ' + esc(dfShort.format(D(dr.repEnd))) : 'ללא תאריך סיום'}<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI['chevron-down']}</svg></button>` : ''}` : '<span class="repx">שונה מהסדרה החוזרת</span>'}</div>
@@ -865,6 +870,13 @@ function openEntry({ type = 'e', cat = null, tx = null, preset = null } = {}) {
       if (ds.pc) { dr.c = ds.pc; dr.n = el.querySelector('#noteIn').value; if (amount() > 0 && !tx) return save(); step = 'keys'; return draw(); }
       if (ds.cal) { dr.n = el.querySelector('#noteIn').value; openCalendar({ title: 'תאריך התנועה', value: dr.d, onPick: d => { dr.d = d; draw(); } }); return; }
       if (ds.dt) { dr.d = ds.dt; dr.n = el.querySelector('#noteIn').value; return draw(); }
+      if (ds.swapx != null) {
+        if (b._spin) return; b._spin = true; dr.n = el.querySelector('#noteIn').value;
+        const done = () => { [dr.ac, dr.to] = [dr.to, dr.ac]; dr.xrev = !dr.xrev; draw(); };
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+        b.classList.add('flip'); b.addEventListener('animationend', done, { once: true }); setTimeout(() => { if (b.isConnected) done(); }, 700);
+        return;
+      }
       if (ds.pa) { dr.n = el.querySelector('#noteIn').value; pickAcct(dr[ds.pa], id => { dr[ds.pa] = id; draw(); }, ds.pa === 'to' ? 'לחשבון' : dr.t === 'x' ? 'מחשבון' : 'חשבון'); }
     });
     el.addEventListener('keydown', e => {
