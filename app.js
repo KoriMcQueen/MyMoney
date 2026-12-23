@@ -102,6 +102,7 @@ const Store = {
         tx.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
         const local = S;
         S = normalize({ ...m, tx });
+        if (normalize.renamed) { normalize.renamed = false; Store.touch([], true); }
         // Anything saved on this device while offline and not yet in the cloud goes up now.
         if (local && local._pending) { mergePending(local); }
         this.mode = 'db'; this.writeLocal();
@@ -159,6 +160,12 @@ function normalize(s) {
   s.rec = Array.isArray(s.rec) ? s.rec : null;
   s.series = Array.isArray(s.series) ? s.series : [];
   s.settings = { ...e.settings, ...(s.settings || {}) };
+  // one-time: account names in English (keeps any emoji in front)
+  if (!s.settings.acctEn) {
+    s.settings.acctEn = 1; normalize.renamed = true;
+    const EN = { 'קרן בטחון': 'Emergency Fund', 'קרן ביטחון': 'Emergency Fund', 'קופת בית': 'Home Fund', 'עו״ש': 'Checking', 'עו"ש': 'Checking', 'עובר ושב': 'Checking' };
+    for (const a of s.accts) { const m = String(a.name || '').match(/^([^\p{L}]*)(.*?)\s*$/u); if (m && EN[m[2]]) a.name = m[1] + EN[m[2]]; }
+  }
   return s;
 }
 function mergePending(local) {
@@ -1476,6 +1483,7 @@ function start(d) {
   const h = location.hash.slice(1); if (['tx', 'insights', 'settings'].includes(h)) ui.tab = h;
   const cached = Store.readLocal();
   if (cached) { S = normalize(cached); render(); }
+  if (normalize.renamed) { normalize.renamed = false; Store.touch([], true); }
   else { S = normalize(C.emptyState()); render(); }
   Store.init();
 }

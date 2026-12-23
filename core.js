@@ -30,9 +30,9 @@
   ];
 
   const DEFAULT_ACCTS = [
-    ['⚠️קרן בטחון', 'piggy-bank', '#E05D9C'],
-    ['🏠קופת בית', 'hand-coins', '#FF9F0A'],
-    ['👤עו״ש', 'wallet', '#4A90E2'],
+    ['⚠️Emergency Fund', 'piggy-bank', '#E05D9C'],
+    ['🏠Home Fund', 'hand-coins', '#FF9F0A'],
+    ['👤Checking', 'wallet', '#4A90E2'],
     ['💰חסכון', 'coins', '#14B8A6'],
     ['Isracard⭐️', 'credit-card', '#5B6BD6'],
     ['MAX⭐️', 'credit-card', '#32ADE6'],
