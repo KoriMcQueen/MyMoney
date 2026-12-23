@@ -1,1 +1,70 @@
-{"name":"MyMoney","short_name":"MyMoney","lang":"he","dir":"rtl","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#0A0C0F","theme_color":"#0A0C0F","icons":[{"src":"icon-192-v2.png","sizes":"192x192","type":"image/png"},{"src":"icon-512-v2.png","sizes":"512x512","type":"image/png"},{"src":"icon-512-v2.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+{
+ "name": "MyMoney",
+ "short_name": "MyMoney",
+ "lang": "he",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0A0C0F",
+ "theme_color": "#0A0C0F",
+ "icons": [
+  {
+   "src": "icon-192-v2.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512-v2.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512-v2.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "id": "/MyMoney/",
+ "description": "מעקב פשוט ומהיר אחרי הוצאות והכנסות: יתרה לכל יום, חלוקה לקטגוריות, חיובים חוזרים ותובנות. הנתונים נשמרים רק במכשיר שלך.",
+ "categories": [
+  "finance",
+  "productivity"
+ ],
+ "screenshots": [
+  {
+   "src": "store/shot-he-1.png",
+   "sizes": "1080x2160",
+   "type": "image/png",
+   "form_factor": "narrow"
+  },
+  {
+   "src": "store/shot-he-2.png",
+   "sizes": "1080x2160",
+   "type": "image/png",
+   "form_factor": "narrow"
+  },
+  {
+   "src": "store/shot-he-3.png",
+   "sizes": "1080x2160",
+   "type": "image/png",
+   "form_factor": "narrow"
+  },
+  {
+   "src": "store/shot-he-4.png",
+   "sizes": "1080x2160",
+   "type": "image/png",
+   "form_factor": "narrow"
+  },
+  {
+   "src": "store/shot-he-5.png",
+   "sizes": "1080x2160",
+   "type": "image/png",
+   "form_factor": "narrow"
+  }
+ ]
+}
