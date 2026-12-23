@@ -40,9 +40,9 @@ html:not([dir=ltr]) .xarrow.rev{transform:none}
 .xarrowb{flex:none;align-self:center;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;perspective:240px;touch-action:manipulation}
 .xarrowb:active{background:var(--fill)}
 .xarrowb.flip svg{animation:xflip .6s cubic-bezier(.45,0,.2,1) forwards}
-@keyframes xflip{0%{transform:var(--xf,none) rotateY(0)}45%{stroke:var(--tint)}100%{transform:var(--xf,none) rotateY(180deg);stroke:var(--tint)}}
+@keyframes xflip{0%{transform:var(--xf,scaleX(1)) rotateY(0)}45%{stroke:var(--tint)}100%{transform:var(--xf,scaleX(1)) rotateY(180deg);stroke:var(--tint)}}
 html:not([dir=ltr]) .xarrow:not(.rev),.xarrow.rev{--xf:scaleX(-1)}
-html:not([dir=ltr]) .xarrow.rev{--xf:none}
+html:not([dir=ltr]) .xarrow.rev{--xf:scaleX(1)}
 /* app feel: no text selection or long-press callout, except where you type */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
