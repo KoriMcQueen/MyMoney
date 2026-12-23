@@ -307,7 +307,7 @@ function renderHome() {
   const T = C.totals(S, p, set); ui.lastT = T;
   const t0 = today(), bd = ui.balDate, bill = C.billingDate(+S.settings.billingDay, C.addDays(t0, 1));
   const until = bd || (p.mode === 'all' ? '9999-12-31' : p.to);
-  const bal = C.balance(S, until, set);
+  ui.balUntil = until; const bal = C.balance(S, until, set);
   rollTo($('#balV'), bal, moneyHero);
   $('#balK').textContent = bd ? (bd === t0 ? 'יתרה נכון להיום' : 'יתרה ב-' + dfDM.format(D(bd))) : p.mode === 'all' ? 'יתרה כוללת' : p.mode === 'day' ? 'יתרה' : p.to === t0 ? 'יתרה נכון להיום' : 'יתרה ב-' + dfDM.format(D(p.to));
   // second line: the other date that matters (today, or the next card charge)
@@ -888,9 +888,9 @@ function noteSuggestions(dr) {
   for (const t of S.tx) { if (n > 600) break; if (t.t !== dr.t || !t.n) continue; if (dr.c && t.c !== dr.c) continue; n++; cnt.set(t.n, (cnt.get(t.n) || 0) + 1); }
   return [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
 }
-function pickAcct(cur, cb, title = 'חשבון', withAll = false) {
+function pickAcct(cur, cb, title = 'חשבון', withAll = false, at = null) {
   openSheet(ctx => {
-    const t = today();
+    const t = at || today();
     ctx.el.innerHTML = head(title, 'סגירה') + `<div class="body"><div class="group">${withAll ? `<button class="row${!cur ? ' cur' : ''}" data-pick="" aria-current="${!cur}"><span class="ic" style="--c:var(--tint)">${svg('wallet')}</span><div class="grow"><span class="t1">כל החשבונות</span></div><span class="end num">${money(C.balance(S, t))}${!cur ? svg('check') : ''}</span></button>` : ''}${S.accts.filter(a => !a.arch || a.id === cur).map(a => `<button class="row${cur === a.id ? ' cur' : ''}" data-pick="${a.id}" aria-current="${cur === a.id}">${icoBox(a.icon, a.color)}<div class="grow"><span class="t1">${esc(a.name)}</span>${a.arch ? '<span class="t2">לא פעיל</span>' : ''}</div><span class="end num">${money(C.acctBalance(S, a.id, t))}${cur === a.id ? svg('check') : ''}</span></button>`).join('')}</div>
       <button class="btn block" data-act="manage" style="margin-top:12px"><svg class="i" viewBox="0 0 24 24">${UI['sliders-horizontal']}</svg>ניהול חשבונות</button></div>`;
     ctx.el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.act === 'close') return ctx.close(); if (b.dataset.act === 'manage') { ctx.close(); openAcctManager(); return; } if ('pick' in b.dataset) { ctx.close(); cb(b.dataset.pick || null); } });
@@ -1260,7 +1260,7 @@ $('#ring').addEventListener('click', e => {
 $('#addExp').onclick = () => openEntry({ type: 'e' });
 $('#addInc').onclick = () => openEntry({ type: 'i' });
 $('#addTr').onclick = () => openEntry({ type: 'x' });
-$('#acctBtn').onclick = () => pickAcct(ui.acct, id => { ui.acct = id; render(); }, 'חשבון', true);
+$('#acctBtn').onclick = () => pickAcct(ui.acct, id => { ui.acct = id; render(); }, 'חשבון', true, ui.balUntil);
 $('#brk').addEventListener('click', e => {
   const tx = e.target.closest('[data-tx]'); if (tx) { const t = S.tx.find(x => x.id === tx.dataset.tx); if (t) openEntry({ tx: t }); return; }
   const all = e.target.closest('[data-allin]'); if (all) { const p = curPeriod(); ui.f = { q: '', type: ui.dtype, cat: all.dataset.allin, acct: ui.acct || '', from: p.mode === 'all' ? '' : p.from, to: p.mode === 'all' ? '' : p.to }; ui.shown = 120; go('tx'); return; }
