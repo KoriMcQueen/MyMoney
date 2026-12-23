@@ -17,7 +17,7 @@ window.I18N_EN = {
     'אין הוצאות בתקופה הזאת': 'No expenses in this period', 'אין הכנסות בתקופה הזאת': 'No income in this period',
     'חלוקה לפי קטגוריה': 'Breakdown by category', 'ביטול הבחירה': 'Clear selection', 'מעבר בין הוצאות להכנסות': 'Switch between expenses and income',
     'מעבר למצב בהיר': 'Switch to light mode', 'מעבר למצב כהה': 'Switch to dark mode', 'עוד': 'More', 'חדשה': 'New',
-    'סוף התקופה המוצגת': 'End of shown period', 'היום המוצג': 'Shown day', 'היום': 'Today', 'אתמול': 'Yesterday', 'יום החיוב הבא': 'Next billing day', 'תאריך אחר…': 'Other date…', 'תאריך אחר': 'Other date',
+    'סוף התקופה המוצגת': 'End of shown period', 'היום המוצג': 'Shown day', 'העברה אחת': '1 transfer', 'העברות בין חשבונות': 'Transfers', 'היום': 'Today', 'אתמול': 'Yesterday', 'יום החיוב הבא': 'Next billing day', 'תאריך אחר…': 'Other date…', 'תאריך אחר': 'Other date',
     'כל התקופה': 'All time',
     // transactions
     'חיפוש לפי הערה, קטגוריה או סכום': 'Search by note, category or amount',
@@ -100,7 +100,7 @@ window.I18N_EN = {
     [/^(.*)שינוי מהיום: $/, (m, a) => (window.I18N_EN.tr(a) || a) + 'Change from today: '],
     [/^שינוי מהיום: $/, 'Change from today: '],
     [/^(.+) מההוצאות$/, '$1 of expenses'], [/^(.+) מההכנסות$/, '$1 of income'],
-    [/^([\d,]+) תנועות$/, '$1 transactions'], [/^ ?תנועות$/, ' transactions'],
+    [/^([\d,]+) תנועות$/, '$1 transactions'], [/^([\d,]+) העברות$/, '$1 transfers'], [/^ ?תנועות$/, ' transactions'],
     [/^([\d,]+) תנועות, מ-(.+)$/, '$1 transactions since $2'],
     [/^([\d,]+) תנועות, כל הקטגוריות וכל החשבונות יימחקו לצמיתות\. כדאי להוריד גיבוי לפני כן\.$/, '$1 transactions and all categories and accounts will be permanently deleted. Download a backup first.'],
     [/^הצגת כל ([\d,]+) התנועות$/, 'Show all $1 transactions'],

@@ -332,7 +332,9 @@ function renderHome() {
   const rows = cats.map(c => ({ c, v: T.byCat.get(c.id) || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   $('#brkH').textContent = type === 'e' ? 'הוצאות לפי קטגוריה' : 'הכנסות לפי קטגוריה';
   const showBud = type === 'e' && p.mode === 'month';
-  if (document.documentElement.classList.toggle('homefit', Store.ready && !rows.length)) fitHome();
+  // transfers between accounts in this period (with the shown account on either side)
+  const xs = S.tx.filter(t => t.t === 'x' && t.d >= p.from && t.d <= p.to && (!set || set.has(t.ac) || set.has(t.to))).sort((a, b) => b.d < a.d ? -1 : b.d > a.d ? 1 : 0);
+  if (document.documentElement.classList.toggle('homefit', Store.ready && !rows.length && !xs.length)) fitHome();
   $('#brk').innerHTML = !Store.ready && !S.tx.length ? '<div class="loading"><i></i>טוען את הנתונים…</div>' : rows.length ? rows.map(({ c, v }) => {
     const b = showBud && S.budgets[c.id];
     const w = v / rows[0].v * 100;
@@ -340,7 +342,17 @@ function renderHome() {
     const lead = b ? `<span class="bring" style="--c:${esc(c.color)}">${ringSvg(v / b, esc(c.color))}${svg(c.icon)}</span>` : icoBox(c.icon, c.color);
     const sub = b ? `<span class="t2">${v > b ? `<span class="over">חריגה של <span class="num">${money(Math.round((v - b) * 100) / 100)}</span></span>` : `נשארו <span class="num">${money(Math.round((b - v) * 100) / 100)}</span> מתוך <span class="num">${money(b)}</span>`}</span>` : `<div class="bar" style="--c:${esc(c.color)}"><i style="width:${w.toFixed(1)}%"></i></div>`;
     return `<button class="row brow${open ? ' open' : ''}" data-brk="${c.id}" aria-expanded="${!!open}" aria-controls="acc-${c.id}">${lead}<div class="grow"><span class="t1">${esc(c.name)}</span>${sub}</div><div><div class="amt num">${money(v)}</div><div class="pct num">${pctFmt(v / total * 100)}</div></div><svg class="i bchev" viewBox="0 0 24 24" aria-hidden="true">${UI['chevron-down']}</svg></button>${open ? accBody(c, p, set) : ''}`;
-  }).join('') : '';
+  }).join('') + xferRow(xs, set) : xferRow(xs, set);
+}
+function xferRow(xs, set) {
+  if (!xs.length) return '';
+  const open = ui.open && ui.open.has('xfer'), t0 = today(), arr = isLtr() ? '→' : '←';
+  const sum = Math.round(xs.reduce((a, t) => a + t.a, 0) * 100) / 100;
+  const sign = t => !set ? '' : set.has(t.to) && !set.has(t.ac) ? '+' : set.has(t.ac) && !set.has(t.to) ? '−' : '';
+  const max = 40;
+  const list = xs.slice(0, max).map(t => { const a = acctById(t.ac), b = acctById(t.to);
+    return `<button class="arow${t.d > t0 ? ' future' : ''}" data-tx="${esc(t.id)}"><span class="ad num">${esc(dfShort.format(D(t.d)).replace(/\.\d{2}$/, ''))}</span><span class="an">${esc(a ? a.name : '—')} ${arr} ${esc(b ? b.name : '—')}${t.d > t0 ? '<span class="badge">מתוכנן</span>' : ''}</span><span class="aa num">${sign(t)}${money(t.a)}</span></button>`; }).join('');
+  return `<button class="row brow${open ? ' open' : ''}" data-brk="xfer" aria-expanded="${!!open}" aria-controls="acc-xfer">${icoBox('arrow-left-right', 'var(--tint)')}<div class="grow"><span class="t1">העברות בין חשבונות</span><span class="t2">${xs.length === 1 ? 'העברה אחת' : xs.length.toLocaleString('he-IL') + ' העברות'}</span></div><div><div class="amt num">${money(sum)}</div></div><svg class="i bchev" viewBox="0 0 24 24" aria-hidden="true">${UI['chevron-down']}</svg></button>${open ? `<div class="acc" id="acc-xfer" role="region">${list}</div>` : ''}`;
 }
 // number roll between values; reduced motion jumps straight to the result
 function rollTo(el, v, fmt) {
@@ -776,7 +788,7 @@ function openEntry({ type = 'e', cat = null, tx = null, preset = null } = {}) {
       el.innerHTML = head(ttl2, 'ביטול', tx ? 'שמירה' : '') + `<div class="body qa">
         <div class="amt ${dr.t}" id="amtView" aria-live="polite"><span class="num"><span class="cur">₪</span>${esc(amtTxt)}</span></div>
         <div class="pick">${dr.t === 'x'
-          ? `<button class="chip" data-pa="ac">${a ? icoBox(a.icon, a.color) + esc(a.name) : 'מחשבון…'}</button><span style="align-self:center;color:var(--ink2)">אל</span><button class="chip" data-pa="to">${b ? icoBox(b.icon, b.color) + esc(b.name) : 'לחשבון…'}</button>`
+          ? `<button class="chip" data-pa="ac">${a ? icoBox(a.icon, a.color) + esc(a.name) : 'מחשבון…'}</button><svg class="xarrow" viewBox="0 0 24 24" role="img" aria-label="אל"><path d="M5 12h14M13 6l6 6-6 6"/></svg><button class="chip" data-pa="to">${b ? icoBox(b.icon, b.color) + esc(b.name) : 'לחשבון…'}</button>`
           : `${step === 'keys' && c ? `<button class="chip" data-step="cats">${icoBox(c.icon, c.color) + esc(c.name)}</button>` : ''}<button class="chip" data-pa="ac">${a ? icoBox(a.icon, a.color) + esc(a.name) : 'חשבון'}</button>`}</div>
         <div class="dates" role="group" aria-label="תאריך">${dateChips.map(([l, v]) => `<button class="chip${dr.d === v ? ' on' : ''}" data-dt="${v}">${esc(l)}</button>`).join('')}<button class="chip${custom ? ' on' : ''}" data-cal="1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI['calendar-days']}</svg>${custom ? esc(dfShort.format(D(dr.d))) : 'תאריך אחר'}</button></div>
         <div class="rep">${!tx || !tx.ex ? `<button class="chip${dr.rep ? ' on' : ''}" data-rep="1" aria-pressed="${!!dr.rep}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI.repeat}</svg>חוזר כל חודש</button>${dr.rep ? `<button class="chip" data-repend="1">${dr.repEnd ? 'עד ' + esc(dfShort.format(D(dr.repEnd))) : 'ללא תאריך סיום'}<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI['chevron-down']}</svg></button>` : ''}` : '<span class="repx">שונה מהסדרה החוזרת</span>'}</div>
@@ -1214,7 +1226,7 @@ $('#pLabel').addEventListener('click', e => {
   });
 });
 // pointing at a category row lights its slice in the donut
-$('#brk').addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const r = e.target.closest('[data-brk]'); if (r) preview(r.dataset.brk); });
+$('#brk').addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const r = e.target.closest('[data-brk]'); if (r && r.dataset.brk !== 'xfer') preview(r.dataset.brk); });
 $('#brk').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') preview(null); });
 $('#balDateBtn').onclick = e => {
   const t0 = today(), bill = C.billingDate(+S.settings.billingDay, C.addDays(t0, 1)), k = ui.balKind || 'end';
