@@ -81,13 +81,19 @@ const LS = 'monefy-he.v1';
 const Store = {
   db: null, uid: null, mode: 'local', ready: false, known: new Set(), dirty: new Set(), metaDirty: false, timer: null, busy: false,
   readLocal() { try { const j = localStorage.getItem(LS); return j ? JSON.parse(j) : null; } catch { return null; } },
-  writeLocal() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch {} },
+  writeLocal() {
+    try {
+      // never replace saved data with an empty set by accident (only "delete all" may do that)
+      if (!S.tx.length && !this.allowShrink) { const j = localStorage.getItem(LS); if (j && j.length > 2000 && (JSON.parse(j).tx || []).length) return; }
+      localStorage.setItem(LS, JSON.stringify(S));
+    } catch {}
+  },
   base() { return 'data/users/' + this.uid + '/meta'; },
   async init() {
     let db = null, user = null;
     try { db = await (window.claude?.use?.('db') ?? null); user = await (window.claude?.use?.('user') ?? null); } catch {}
     const id = user ? await user.id().catch(() => null) : null;
-    if (!db || !id) { this.mode = 'local'; this.ready = true; status(); render(); return; }
+    if (!db || !id) { this.mode = 'local'; this.ready = true; status(); render(); setTimeout(checkSafe, 400); return; }
     this.db = db; this.uid = id;
     let timedOut = false;
     const t = setTimeout(() => { timedOut = true; banner('אין עדיין חיבור לשמירה בענן. מה שתוסיף נשמר במכשיר הזה ויעלה כשהחיבור יחזור.'); }, 10000);
@@ -112,7 +118,7 @@ const Store = {
         else { S = normalize(C.emptyState()); this.metaDirty = true; this.flushSoon(); }
       } else { this.mode = 'local'; }
     } catch (e) { clearTimeout(t); if (!timedOut) banner('לא הצלחתי לקרוא את הנתונים מהענן. השינויים נשמרים במכשיר הזה.'); this.mode = 'local'; }
-    this.ready = true; status(); render();
+    this.ready = true; status(); render(); setTimeout(checkSafe, 400);
   },
   markAll() { for (const t of S.tx) this.dirty.add(t.d.slice(0, 7)); for (const k of this.known) this.dirty.add(k); this.metaDirty = true; this.flushSoon(); },
   touch(months, meta = false) {
@@ -151,6 +157,30 @@ const Store = {
   }
 };
 const clean = o => { for (const k of Object.keys(o)) if (o[k] == null || o[k] === '') delete o[k]; return o; };
+/* automatic safety copies on this device: one per day, last 3 days */
+const SAFE = 'monefy-he.safe';
+const Safe = {
+  list() { try { return JSON.parse(localStorage.getItem(SAFE)) || []; } catch { return []; } },
+  save() {
+    if (!S || !S.tx.length) return;
+    const l = this.list(), top = l.find(x => x.n > 0);
+    if (top && S.tx.length < top.n * 0.5 && !Store.allowShrink) return; // looks like data went missing: keep the older copy
+    const day = today(), rest = l.filter(x => x.day !== day), item = { day, at: Date.now(), n: S.tx.length, s: JSON.stringify({ ...S, _pending: undefined }) };
+    const out = [item, ...rest].slice(0, 3);
+    for (let k = out.length; k > 0; k--) { try { localStorage.setItem(SAFE, JSON.stringify(out.slice(0, k))); return; } catch {} }
+  },
+  best() { return this.list().find(x => x.n > 0) || null; }
+};
+let safeAsked = false;
+async function checkSafe() {
+  if (safeAsked || S.tx.length) { Safe.save(); return; }
+  const b = Safe.best(); if (!b) return;
+  safeAsked = true;
+  const ok = await ask({ title: 'לא נמצאו נתונים', body: `נמצא גיבוי אוטומטי מ-${dfDM.format(new Date(b.at))} עם ${b.n.toLocaleString('he-IL')} תנועות. לשחזר אותו?`, ok: 'שחזור', cancel: 'לא עכשיו' });
+  if (!ok) return;
+  try { S = normalize(JSON.parse(b.s)); Store.markAll(); Store.writeLocal(); render(); toast('הנתונים שוחזרו מהגיבוי האוטומטי'); } catch { toast('לא הצלחתי לשחזר את הגיבוי'); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && Store.ready) Safe.save(); });
 function normalize(s) {
   const e = C.emptyState();
   s.cats = Array.isArray(s.cats) && s.cats.length ? s.cats : e.cats;
@@ -1379,7 +1409,7 @@ $('#wipeBtn').onclick = async () => {
   if (!await ask({ title: 'למחוק את כל הנתונים?', body: `${n} תנועות, כל הקטגוריות וכל החשבונות יימחקו לצמיתות. כדאי להוריד גיבוי לפני כן.`, ok: 'המשך', danger: true })) return;
   if (!await ask({ title: 'בטוח?', body: 'אי אפשר לשחזר אחרי זה בלי קובץ גיבוי.', ok: 'כן, להמשיך', danger: true })) return;
   if (!await askCode()) return;
-  const months = S.tx.map(t => t.d); S = normalize(C.emptyState()); Store.touch(months, true); Store.markAll(); render(); toast('כל הנתונים נמחקו');
+  const months = S.tx.map(t => t.d); S = normalize(C.emptyState()); Store.allowShrink = true; Store.touch(months, true); Store.markAll(); render(); toast('כל הנתונים נמחקו');
 };
 $('#acctList').addEventListener('click', e => { const b = e.target.closest('[data-acct]'); if (b) openAcctEditor(b.dataset.acct); });
 $('#addAcct').onclick = () => openAcctEditor(null);
