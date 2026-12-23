@@ -1482,8 +1482,7 @@ function start(d) {
   Object.assign(ui, d && d.tab ? d : {});
   const h = location.hash.slice(1); if (['tx', 'insights', 'settings'].includes(h)) ui.tab = h;
   const cached = Store.readLocal();
-  if (cached) { S = normalize(cached); render(); }
-  if (normalize.renamed) { normalize.renamed = false; Store.touch([], true); }
+  if (cached) { S = normalize(cached); render(); if (normalize.renamed) { normalize.renamed = false; Store.touch([], true); } }
   else { S = normalize(C.emptyState()); render(); }
   Store.init();
 }
