@@ -218,6 +218,22 @@ function toast(msg, act, fn) {
   $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(hideToast, act ? 5000 : 2600);
 }
 function hideToast() { $('#toast').classList.remove('on'); }
+// swipe the toast down to dismiss it now
+(() => {
+  const t = $('#toast'); let y0 = null, dy = 0, t0 = 0;
+  t.addEventListener('pointerdown', e => { if (e.target.closest('button') || !t.classList.contains('on')) return; y0 = e.clientY; dy = 0; t0 = performance.now(); t.setPointerCapture(e.pointerId); t.style.transition = 'none'; clearTimeout(toastT); });
+  t.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(-8, e.clientY - y0); t.style.transform = `translateY(${dy > 0 ? dy : dy / 3}px)`; t.style.opacity = String(Math.max(.2, 1 - Math.max(0, dy) / 140)); });
+  const end = () => {
+    if (y0 == null) return; y0 = null;
+    const fast = dy > 12 && dy / (performance.now() - t0) > .5;
+    t.style.transition = '';
+    if (dy > 44 || fast) {
+      t.style.transform = `translateY(${dy + 90}px)`; t.style.opacity = '0';
+      setTimeout(() => { t.style.transition = 'none'; hideToast(); t.style.transform = ''; t.style.opacity = ''; void t.offsetWidth; t.style.transition = ''; }, 280);
+    } else { t.style.transform = ''; t.style.opacity = ''; toastT = setTimeout(hideToast, 2600); }
+  };
+  t.addEventListener('pointerup', end); t.addEventListener('pointercancel', end);
+})();
 function ask({ title, body = '', ok = 'אישור', cancel = 'ביטול', danger = false }) {
   return new Promise(res => {
     const d = document.createElement('div'); d.className = 'dlg'; d.setAttribute('role', 'alertdialog');
