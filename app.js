@@ -300,6 +300,7 @@ function periodLabel(p) {
 /* ---------------- render: home ---------------- */
 function acctSet() { return ui.acct ? new Set([ui.acct]) : null; }
 // big money: currency and cents set smaller than the whole number
+const negB = v => `<b class="num${v < -0.004 ? ' neg' : ''}">${money(v)}</b>`;
 function moneyHero(v) {
   const neg = v < 0, a = Math.abs(v), whole = Math.trunc(Math.round(a * 100) / 100), cents = Math.round((a - whole) * 100);
   return `${neg ? '−' : ''}<span class="cur">₪</span>${fmt0.format(whole)}${cents ? `<span class="dec">.${String(cents).padStart(2, '0')}</span>` : ''}`;
@@ -361,17 +362,17 @@ function renderHome() {
   const t0 = today(), bd = ui.balDate, bill = C.billingDate(+S.settings.billingDay, C.addDays(t0, 1));
   const until = bd || (p.mode === 'all' ? '9999-12-31' : p.to);
   ui.balUntil = until; const bal = C.balance(S, until, set);
-  rollTo($('#balV'), bal, moneyHero);
+  rollTo($('#balV'), bal, moneyHero); $('#balV').classList.toggle('neg', bal < -0.004);
   $('#balK').textContent = bd ? (bd === t0 ? 'יתרה נכון להיום' : 'יתרה ב-' + dfDM.format(D(bd))) : p.mode === 'all' ? 'יתרה כוללת' : p.mode === 'day' ? 'יתרה' : p.to === t0 ? 'יתרה נכון להיום' : 'יתרה ב-' + dfDM.format(D(p.to));
   // second line: the other date that matters (today, or the next card charge)
   const note = $('#balNote'), shown = bd || (p.mode === 'all' ? null : p.to);
   if (shown && shown > t0) {
     const n = S.tx.filter(t => t.d > t0 && t.d <= shown && t.t !== 'x' && (!set || set.has(t.ac))).length;
     note.hidden = false;
-    note.innerHTML = `<span>היום <b class="num">${money(C.balance(S, t0, set))}</b></span><span>${n ? `${n.toLocaleString('he-IL')} תנועות מתוכננות עד אז` : 'אין תנועות מתוכננות עד אז'}</span>`;
+    note.innerHTML = `<span>היום ${negB(C.balance(S, t0, set))}</span><span>${n ? `${n.toLocaleString('he-IL')} תנועות מתוכננות עד אז` : 'אין תנועות מתוכננות עד אז'}</span>`;
   } else if (bill !== shown) {
     note.hidden = false;
-    note.innerHTML = `<span>אחרי החיוב ב-${esc(dfDM.format(D(bill)))} <b class="num">${money(C.balance(S, bill, set))}</b></span>`;
+    note.innerHTML = `<span>אחרי החיוב ב-${esc(dfDM.format(D(bill)))} ${negB(C.balance(S, bill, set))}</span>`;
   } else note.hidden = true;
   $('#incV').textContent = money(T.inc); $('#expV').textContent = money(T.exp);
   $('#welcome').hidden = S.tx.length > 0 || !Store.ready;
@@ -751,7 +752,7 @@ function openBudget(id) {
 function renderSettings() {
   status();
   const t = today();
-  $('#acctList').innerHTML = S.accts.map(a => `<button class="row" data-acct="${a.id}">${icoBox(a.icon, a.color)}<div class="grow"><span class="t1">${esc(a.name)}</span>${a.arch ? '<span class="t2">לא פעיל</span>' : ''}</div><span class="end num">${money(C.acctBalance(S, a.id, t))}<svg class="i chev" data-ui="chevron-left"></svg></span></button>`).join('');
+  $('#acctList').innerHTML = S.accts.map(a => `<button class="row" data-acct="${a.id}">${icoBox(a.icon, a.color)}<div class="grow"><span class="t1">${esc(a.name)}</span>${a.arch ? '<span class="t2">לא פעיל</span>' : ''}</div><span class="end num${C.acctBalance(S, a.id, t) < -0.004 ? ' neg' : ''}">${money(C.acctBalance(S, a.id, t))}<svg class="i chev" data-ui="chevron-left"></svg></span></button>`).join('');
   $$('#catTypeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === ui.catType));
   $('#reorderBtn').textContent = ui.reorder ? 'סיום' : 'סידור';
   const list = S.cats.filter(c => c.type === ui.catType);
@@ -968,7 +969,7 @@ function noteSuggestions(dr) {
 function pickAcct(cur, cb, title = 'חשבון', withAll = false, at = null) {
   openSheet(ctx => {
     const t = at || today();
-    ctx.el.innerHTML = head(title, 'סגירה') + `<div class="body"><div class="group">${withAll ? `<button class="row${!cur ? ' cur' : ''}" data-pick="" aria-current="${!cur}"><span class="ic" style="--c:var(--tint)">${svg('wallet')}</span><div class="grow"><span class="t1">כל החשבונות</span></div><span class="end num">${money(C.balance(S, t))}${!cur ? svg('check') : ''}</span></button>` : ''}${S.accts.filter(a => !a.arch || a.id === cur).map(a => `<button class="row${cur === a.id ? ' cur' : ''}" data-pick="${a.id}" aria-current="${cur === a.id}">${icoBox(a.icon, a.color)}<div class="grow"><span class="t1">${esc(a.name)}</span>${a.arch ? '<span class="t2">לא פעיל</span>' : ''}</div><span class="end num">${money(C.acctBalance(S, a.id, t))}${cur === a.id ? svg('check') : ''}</span></button>`).join('')}</div>
+    ctx.el.innerHTML = head(title, 'סגירה') + `<div class="body"><div class="group">${withAll ? `<button class="row${!cur ? ' cur' : ''}" data-pick="" aria-current="${!cur}"><span class="ic" style="--c:var(--tint)">${svg('wallet')}</span><div class="grow"><span class="t1">כל החשבונות</span></div><span class="end num${C.balance(S, t) < -0.004 ? ' neg' : ''}">${money(C.balance(S, t))}${!cur ? svg('check') : ''}</span></button>` : ''}${S.accts.filter(a => !a.arch || a.id === cur).map(a => `<button class="row${cur === a.id ? ' cur' : ''}" data-pick="${a.id}" aria-current="${cur === a.id}">${icoBox(a.icon, a.color)}<div class="grow"><span class="t1">${esc(a.name)}</span>${a.arch ? '<span class="t2">לא פעיל</span>' : ''}</div><span class="end num${C.acctBalance(S, a.id, t) < -0.004 ? ' neg' : ''}">${money(C.acctBalance(S, a.id, t))}${cur === a.id ? svg('check') : ''}</span></button>`).join('')}</div>
       <button class="btn block" data-act="manage" style="margin-top:12px"><svg class="i" viewBox="0 0 24 24">${UI['sliders-horizontal']}</svg>ניהול חשבונות</button></div>`;
     ctx.el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.act === 'close') return ctx.close(); if (b.dataset.act === 'manage') { ctx.close(); openAcctManager(); return; } if ('pick' in b.dataset) { ctx.close(); cb(b.dataset.pick || null); } });
   });
