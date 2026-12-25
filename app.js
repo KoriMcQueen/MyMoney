@@ -762,6 +762,7 @@ function renderSettings() {
     : `<button class="ctile" data-ecat="${c.id}" style="--c:${esc(c.color)}" aria-label="עריכת ${esc(c.name)}">${icoBox(c.icon, c.color)}<span class="nm">${esc(c.name)}</span></button>`).join('')
     + (ui.reorder ? '' : `<button class="ctile add" id="addCat">${icoBox('plus', 'var(--ink2)')}<span class="nm">חדשה</span></button>`);
   $$('#themeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.settings.theme));
+  $$('#palSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (S.settings.pal || 'emerald')));
   $$('#wsSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === +S.settings.weekStart));
   $$('#langSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (S.settings.lang || 'he')));
   if (document.activeElement !== $('#bdVal')) $('#bdVal').value = S.settings.billingDay;
@@ -775,6 +776,8 @@ function applyTheme() {
   document.documentElement.style.colorScheme = t === 'light' || t === 'dark' ? t : '';
   const dark = effTheme() === 'dark', b = $('#themeBtn');
   document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+  document.documentElement.dataset.pal = (S && S.settings.pal) || 'emerald';
+  requestAnimationFrame(() => { const bg = getComputedStyle(document.body).backgroundColor; document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = bg); });
   if (b) { b.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI[dark ? 'sun' : 'moon']}</svg>`; b.setAttribute('aria-label', dark ? 'מעבר למצב בהיר' : 'מעבר למצב כהה'); b.title = b.getAttribute('aria-label'); }
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme());
@@ -1438,6 +1441,7 @@ $('#catList').addEventListener('click', e => {
   if (e.target.closest('#addCat')) { openCatEditor(null, ui.catType); return; }
   const b = e.target.closest('[data-ecat]'); if (b) openCatEditor(b.dataset.ecat);
 });
+$('#palSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.pal = b.dataset.v; Store.touch([], true); render(); });
 $('#themeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.theme = b.dataset.v; Store.touch([], true); render(); });
 $('#langSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === (S.settings.lang || 'he')) return; S.settings.lang = b.dataset.v; Store.touch([], true); render(); });
 $('#wsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.settings.weekStart = +b.dataset.v; Store.touch([], true); render(); });

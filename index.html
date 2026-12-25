@@ -30,6 +30,28 @@
 --tbb:max(8px,calc(var(--sab) - 12px));--tbt:calc(var(--tbb) + 60px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=dark]{--hero:linear-gradient(165deg,#103127 0%,#0C1D17 52%,#11151B 100%)}
+/* colour sets: sage (warm paper, olive, clay) and mint (cool paper, sea-glass) */
+:root[data-pal=sage]{
+--bg:light-dark(#F8F5F2,#161512);--card:light-dark(#FFFDFA,#22201B);--card2:light-dark(#F0EBE3,#2B2923);
+--fill:light-dark(rgba(34,32,27,.06),rgba(243,239,232,.08));--ink:light-dark(#22201B,#F3EFE8);--ink2:light-dark(#69655A,#B4AEA2);--ink3:light-dark(#A39E91,#6F6A5F);
+--sep:light-dark(rgba(34,32,27,.1),rgba(243,239,232,.09));--line:light-dark(rgba(34,32,27,.06),rgba(243,239,232,.06));
+--tint:light-dark(#5F5E47,#BDBB98);--brand:#88876D;--green:light-dark(#4D7A4B,#A3C08E);--red:light-dark(#B4473B,#EE8A76);--orange:light-dark(#9E6A2E,#E0B070);
+--glass:light-dark(rgba(248,245,242,.8),rgba(26,25,21,.78));--segon:light-dark(#FFFDFA,#36352B);--fabp:#6F7A4E;--fabm:#C2533F;
+--hero:linear-gradient(165deg,#FFFDFA 0%,#EEE9DC 100%)}
+:root[data-pal=sage][data-mode=dark]{--hero:linear-gradient(165deg,#3A392D 0%,#27261F 55%,#1C1B17 100%)}
+:root[data-pal=mint]{
+--bg:light-dark(#FAFAF4,#121312);--card:light-dark(#FFFFFF,#1D1E1C);--card2:light-dark(#EEF3EF,#272926);
+--fill:light-dark(rgba(20,20,19,.06),rgba(250,250,244,.08));--ink:light-dark(#141413,#FAFAF4);--ink2:light-dark(#635E5A,#B8B5B0);--ink3:light-dark(#A29E99,#6A6764);
+--sep:light-dark(rgba(20,20,19,.09),rgba(250,250,244,.09));--line:light-dark(rgba(20,20,19,.06),rgba(250,250,244,.06));
+--tint:light-dark(#3C7A66,#A6D3C2);--brand:#8FC2AF;--green:light-dark(#2F7A5D,#8FD0B3);--red:light-dark(#BF423C,#F08A82);
+--glass:light-dark(rgba(250,250,244,.8),rgba(20,20,19,.78));--segon:light-dark(#FFFFFF,#2C3532);--fabp:#3F8C73;--fabm:#D0524A;
+--hero:linear-gradient(165deg,#FFFFFF 0%,#D4E6DF 100%)}
+:root[data-pal=mint][data-mode=dark]{--hero:linear-gradient(165deg,#25352F 0%,#1A221F 55%,#151615 100%)}
+.pals{display:flex;gap:10px}
+.pals button{display:grid;justify-items:center;gap:5px;font-size:12px;color:var(--ink2);padding:2px 2px 0;min-width:56px}
+.pals i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50% 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pals button[aria-pressed=true]{color:var(--tint);font-weight:700}
+.pals button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tint)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;scrollbar-width:none}
 *{scrollbar-width:none}
@@ -119,7 +141,7 @@ button.row:active,.row.tap:active{background:var(--fill)}
 .seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
 .seg button{flex:1;min-height:32px;border-radius:8px;font-size:13.5px;font-weight:500;padding:0 8px;white-space:nowrap;transition:background .2s}
 .seg button{color:var(--ink2)}
-.seg button[aria-pressed=true]{background:light-dark(#fff,#2A3A34);color:var(--tint);font-weight:700;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tint) 55%,transparent),0 1px 3px rgba(5,10,20,.12)}
+.seg button[aria-pressed=true]{background:var(--segon,light-dark(#fff,#2A3A34));color:var(--tint);font-weight:700;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tint) 55%,transparent),0 1px 3px rgba(5,10,20,.12)}
 @media (hover:hover){.seg button[aria-pressed=false]:hover,.seg button:not([aria-pressed]):hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}}
 .field{width:100%;min-height:44px;border-radius:12px;border:0;background:var(--fill);padding:0 14px;font-size:16px;outline:none}
 .field:focus{box-shadow:0 0 0 2px var(--tint)}
@@ -341,7 +363,7 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 .fab{position:fixed;z-index:25;left:50%;bottom:calc(var(--tbt) + 18px);transform:translateX(-50%);direction:ltr;display:flex;align-items:center;gap:18px}
 .fab button{display:grid;place-items:center;border-radius:50%;transition:transform .2s var(--ease),box-shadow .2s,background .2s}
 .fb{width:58px;height:58px;color:#fff;background:var(--c);box-shadow:0 8px 20px -8px color-mix(in srgb,var(--c) 75%,transparent),0 1px 2px rgba(5,10,20,.2)}
-.fb.minus{--c:#E5484D}.fb.plus{--c:#12A36F}
+.fb.minus{--c:var(--fabm,#E5484D)}.fb.plus{--c:var(--fabp,#12A36F)}
 .fb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
 .fb:active{transform:scale(.92)}
 @media (hover:hover){.fb:hover{transform:translateY(-2px);box-shadow:0 12px 24px -10px color-mix(in srgb,var(--c) 85%,transparent),0 1px 2px rgba(5,10,20,.2)}}
@@ -594,6 +616,7 @@ button,a,input,select,textarea,label{touch-action:manipulation}
   <div class="sec"><span class="ic" style="--c:#8E8E93"><svg class="i" data-ui="sliders-horizontal"></svg></span><h2>העדפות</h2></div>
   <div class="group">
     <div class="row plain"><div class="grow"><span class="t1">מראה</span></div><div class="seg" id="themeSeg" style="flex:0 1 220px"><button data-v="system">מערכת</button><button data-v="light">בהיר</button><button data-v="dark">כהה</button></div></div>
+    <div class="row plain"><div class="grow"><span class="t1">ערכת צבעים</span></div><div class="pals" id="palSeg"><button data-v="emerald" aria-label="אזמרגד"><i style="--a:#34D39A;--b:#0A0C0F"></i><span>אזמרגד</span></button><button data-v="sage" aria-label="מרווה"><i style="--a:#88876D;--b:#F8F5F2"></i><span>מרווה</span></button><button data-v="mint" aria-label="מנטה"><i style="--a:#D4E6DF;--b:#141413"></i><span>מנטה</span></button></div></div>
     <div class="row plain"><div class="grow"><span class="t1">שפה</span></div><div class="seg" id="langSeg" style="flex:0 1 190px" data-keep><button data-v="he" lang="he">עברית</button><button data-v="en" lang="en">English</button></div></div>
     <div class="row plain"><div class="grow"><span class="t1">יום חיוב האשראי</span><span class="t2" style="white-space:normal">משמש לאפשרות "ביום החיוב" בהוספת הוצאה</span></div><div class="stepper"><button id="bdMinus" aria-label="פחות"><svg class="i" data-ui="minus"></svg></button><input id="bdVal" class="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" aria-label="יום בחודש (1–31)"><button id="bdPlus" aria-label="יותר"><svg class="i" data-ui="plus"></svg></button></div></div>
     <div class="row plain"><div class="grow"><span class="t1">השבוע מתחיל ביום</span></div><div class="seg" id="wsSeg" style="flex:0 1 170px"><button data-v="0">ראשון</button><button data-v="1">שני</button></div></div>

@@ -17,7 +17,7 @@ window.I18N_EN = {
     'אין הוצאות בתקופה הזאת': 'No expenses in this period', 'אין הכנסות בתקופה הזאת': 'No income in this period',
     'חלוקה לפי קטגוריה': 'Breakdown by category', 'ביטול הבחירה': 'Clear selection', 'מעבר בין הוצאות להכנסות': 'Switch between expenses and income',
     'מעבר למצב בהיר': 'Switch to light mode', 'מעבר למצב כהה': 'Switch to dark mode', 'עוד': 'More', 'חדשה': 'New',
-    'סוף התקופה המוצגת': 'End of shown period', 'היום המוצג': 'Shown day', 'לא נמצאו נתונים': 'No data found', 'שחזור': 'Restore', 'לא עכשיו': 'Not now', 'הנתונים שוחזרו מהגיבוי האוטומטי': 'Restored from the automatic backup', 'לא הצלחתי לשחזר את הגיבוי': 'Couldn’t restore the backup', 'העברה אחת': '1 transfer', 'העברות בין חשבונות': 'Transfers', 'היום': 'Today', 'אתמול': 'Yesterday', 'יום החיוב הבא': 'Next billing day', 'תאריך אחר…': 'Other date…', 'תאריך אחר': 'Other date',
+    'סוף התקופה המוצגת': 'End of shown period', 'היום המוצג': 'Shown day', 'ערכת צבעים': 'Colour set', 'אזמרגד': 'Emerald', 'מרווה': 'Sage', 'מנטה': 'Mint', 'לא נמצאו נתונים': 'No data found', 'שחזור': 'Restore', 'לא עכשיו': 'Not now', 'הנתונים שוחזרו מהגיבוי האוטומטי': 'Restored from the automatic backup', 'לא הצלחתי לשחזר את הגיבוי': 'Couldn’t restore the backup', 'העברה אחת': '1 transfer', 'העברות בין חשבונות': 'Transfers', 'היום': 'Today', 'אתמול': 'Yesterday', 'יום החיוב הבא': 'Next billing day', 'תאריך אחר…': 'Other date…', 'תאריך אחר': 'Other date',
     'כל התקופה': 'All time',
     // transactions
     'חיפוש לפי הערה, קטגוריה או סכום': 'Search by note, category or amount',
