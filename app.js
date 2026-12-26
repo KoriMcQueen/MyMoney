@@ -374,12 +374,12 @@ function renderHome() {
     note.hidden = false;
     note.innerHTML = `<span>אחרי החיוב ב-${esc(dfDM.format(D(bill)))} ${negB(C.balance(S, bill, set))}</span>`;
   } else note.hidden = true;
-  $('#incV').textContent = money(T.inc); $('#expV').textContent = money(T.exp);
+  rollTo($('#incV'), T.inc, money); rollTo($('#expV'), T.exp, money);
   $('#welcome').hidden = S.tx.length > 0 || !Store.ready;
   renderPace(p, set);
 
   const type = ui.dtype, cats = activeCats(type), total = type === 'e' ? T.exp : T.inc;
-  $('#ring').innerHTML = `<div class="donut${ui.intro ? '' : ' intro'}">${donut(cats, T.byCat, total)}<div class="dc">${donutCenter(T, cats)}</div></div>`;
+  $('#ring').innerHTML = `<div class="donut${ui.intro ? '' : ' intro'}">${donut(cats, T.byCat, total)}<div class="dc">${donutCenter(T, cats)}</div></div>`; rollAll($('#ring'));
   ui.intro = true;
 
   // breakdown
@@ -389,6 +389,7 @@ function renderHome() {
   // transfers between accounts in this period (with the shown account on either side)
   const xs = S.tx.filter(t => t.t === 'x' && t.d >= p.from && t.d <= p.to && (!set || set.has(t.ac) || set.has(t.to))).sort((a, b) => b.d < a.d ? -1 : b.d > a.d ? 1 : 0);
   if (document.documentElement.classList.toggle('homefit', Store.ready && !rows.length && !xs.length)) fitHome();
+  const brkFirst = ui.noFlip ? new Map() : flipFirst($('#brk'), '[data-brk]', 'data-brk');
   $('#brk').innerHTML = !Store.ready && !S.tx.length ? '<div class="loading"><i></i>טוען את הנתונים…</div>' : rows.length ? rows.map(({ c, v }) => {
     const b = showBud && S.budgets[c.id];
     const w = v / rows[0].v * 100;
@@ -397,6 +398,7 @@ function renderHome() {
     const sub = b ? `<span class="t2">${v > b ? `<span class="over">חריגה של <span class="num">${money(Math.round((v - b) * 100) / 100)}</span></span>` : `נשארו <span class="num">${money(Math.round((b - v) * 100) / 100)}</span> מתוך <span class="num">${money(b)}</span>`}</span>` : `<div class="bar" style="--c:${esc(c.color)}"><i style="width:${w.toFixed(1)}%"></i></div>`;
     return `<button class="row brow${open ? ' open' : ''}" data-brk="${c.id}" aria-expanded="${!!open}" aria-controls="acc-${c.id}">${lead}<div class="grow"><span class="t1">${esc(c.name)}</span>${sub}</div><div><div class="amt num">${money(v)}</div><div class="pct num">${pctFmt(v / total * 100)}</div></div><svg class="i bchev" viewBox="0 0 24 24" aria-hidden="true">${UI['chevron-down']}</svg></button>${open ? accBody(c, p, set) : ''}`;
   }).join('') + xferRow(xs, set) : xferRow(xs, set);
+  flipPlay($('#brk'), '[data-brk]', 'data-brk', brkFirst); ui.noFlip = false;
 }
 function xferRow(xs, set) {
   if (!xs.length) return '';
@@ -416,6 +418,63 @@ function rollTo(el, v, fmt) {
   const t0 = performance.now(), dur = 650, ease = x => 1 - Math.pow(1 - x, 4);
   const step = now => { const k = Math.min(1, (now - t0) / dur), cur = from + (to - from) * ease(k); el.innerHTML = fmt(k < 1 ? Math.round(cur * 100) / 100 : to); if (k < 1) el._raf = requestAnimationFrame(step); };
   el._raf = requestAnimationFrame(step);
+}
+// 01 · press: everything tappable gives a little and springs back
+(() => {
+  const sel = 'button:not(:disabled), .chip, label.row', rowish = '.row, .arow, .brow, .ctile, .gtile, label.row';
+  let cur = null;
+  const release = () => { if (!cur) return; const el = cur; cur = null; el.animate([{ scale: el._ps }, { scale: 1 }], { duration: 360, easing: 'cubic-bezier(.34,1.6,.64,1)' }); };
+  document.addEventListener('pointerdown', e => {
+    if (e.button > 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = e.target.closest(sel); if (!el || el.closest('.tabbar, .reorder, .keys')) return;
+    cur = el; el._ps = el.matches(rowish) ? .985 : .94;
+    el.animate([{ scale: 1 }, { scale: el._ps }], { duration: 110, easing: 'ease-out', fill: 'forwards' });
+  }, { passive: true });
+  for (const ev of ['pointerup', 'pointercancel', 'dragstart']) document.addEventListener(ev, release, { passive: true });
+  document.addEventListener('pointermove', e => { if (cur && !cur.contains(document.elementFromPoint(e.clientX, e.clientY))) release(); }, { passive: true });
+})();
+// motion helpers (all skip when the phone asks for reduced motion)
+const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE = 'cubic-bezier(.2,.9,.25,1)', SPRING = 'cubic-bezier(.34,1.45,.64,1)';
+// FLIP: remember where keyed children sit, then glide them from there after a re-draw
+function flipFirst(root, sel, key) { const m = new Map(); if (root) root.querySelectorAll(sel).forEach(el => m.set(el.getAttribute(key), el.getBoundingClientRect())); return m; }
+function flipPlay(root, sel, key, first) {
+  if (!root || RM() || !first.size) return;
+  root.querySelectorAll(sel).forEach(el => {
+    const r0 = first.get(el.getAttribute(key)), r1 = el.getBoundingClientRect();
+    if (!r0) { el.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EASE }); return; }
+    const dy = r0.top - r1.top; if (Math.abs(dy) < 1) return;
+    el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 380, easing: EASE });
+  });
+}
+// a row that leaves (collapses) and one that comes back (grows in with a soft highlight)
+function animateOut(sel) {
+  const els = [...document.querySelectorAll(sel)].filter(e => e.offsetParent);
+  if (!els.length || RM()) return Promise.resolve();
+  return Promise.all(els.map(el => { el.style.overflow = 'hidden'; return el.animate([{ height: el.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px' }], { duration: 260, easing: EASE, fill: 'forwards' }).finished.catch(() => {}); }));
+}
+function flashIn(sel) {
+  if (RM()) return;
+  requestAnimationFrame(() => document.querySelectorAll(sel).forEach(el => {
+    if (!el.offsetParent) return; const h = el.offsetHeight; el.style.overflow = 'hidden';
+    el.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 340, easing: EASE }).finished.then(() => el.style.overflow = '', () => {});
+    el.animate([{ boxShadow: 'inset 0 0 0 999px color-mix(in srgb, var(--tint) 22%, transparent)' }, { boxShadow: 'inset 0 0 0 999px transparent' }], { duration: 1400, easing: 'ease-out' });
+  }));
+}
+// numbers that count from their last shown value whenever a view is re-drawn
+const ROLL = {};
+function confirmBtn(btn) {
+  if (!btn || !btn.offsetParent || RM()) return Promise.resolve();
+  btn.classList.add('done'); btn.innerHTML = `<svg class="i ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  return new Promise(r => setTimeout(r, 420));
+}
+function rollAll(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-roll]').forEach(el => {
+    const k = el.dataset.roll, v = +el.dataset.v, fmt = el.hasAttribute('data-int') ? x => money(Math.round(x)) : money;
+    if (ROLL[k] != null && ROLL[k] !== v) { el._v = ROLL[k]; el.innerHTML = fmt(ROLL[k]); rollTo(el, v, fmt); }
+    ROLL[k] = v;
+  });
 }
 function accBody(c, p, set) {
   // six-month trend for this category, ending at the shown month
@@ -454,8 +513,8 @@ function donutCenter(T, cats, focus = ui.sel) {
     return `<button class="dct" id="dcBtn" aria-label="ביטול הבחירה"><span class="k">${esc(c ? c.name : '')}</span><span class="v ${type} num">${money(v)}</span><span class="s num">${tot ? pctFmt(v / tot * 100) + ' מה' + (type === 'e' ? 'הוצאות' : 'הכנסות') : ''}</span></button><button class="dcadd" data-addsel="${esc(ui.sel)}" style="--c:${esc(c ? c.color : 'var(--tint)')}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI.plus}</svg>${type === 'e' ? 'הוצאה' : 'הכנסה'}</button>`;
   }
   return `<button class="dct" id="dcBtn" aria-label="מעבר בין הוצאות להכנסות">` + (type === 'e'
-    ? `<span class="k">הוצאות<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI['arrow-left-right'] || UI.repeat}</svg></span><span class="v e num">${money(T.exp)}</span><span class="s">הכנסות <span class="num">${money(T.inc)}</span></span>`
-    : `<span class="k">הכנסות<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI['arrow-left-right'] || UI.repeat}</svg></span><span class="v i num">${money(T.inc)}</span><span class="s">הוצאות <span class="num">${money(T.exp)}</span></span>`) + '</button>';
+    ? `<span class="k">הוצאות<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI['arrow-left-right'] || UI.repeat}</svg></span><span class="v e num" data-roll="dc-e" data-v="${T.exp}">${money(T.exp)}</span><span class="s">הכנסות <span class="num">${money(T.inc)}</span></span>`
+    : `<span class="k">הכנסות<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${UI['arrow-left-right'] || UI.repeat}</svg></span><span class="v i num" data-roll="dc-i" data-v="${T.inc}">${money(T.inc)}</span><span class="s">הוצאות <span class="num">${money(T.exp)}</span></span>`) + '</button>';
 }
 
 /* ---------------- render: transactions ---------------- */
@@ -542,9 +601,9 @@ function renderInsights() {
   const delta = (v, avg, goodUp) => { if (!avg) return '<span class="d meh">—</span>'; const d = (v - avg) / Math.abs(avg) * 100, good = goodUp ? d >= 0 : d <= 0; return `<span class="d num ${Math.abs(d) < 3 ? 'meh' : good ? 'good' : 'bad'}">${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(Math.round(d))}%</span>`; };
   const left = Math.round((now.i - now.e) * 100) / 100;
   $('#ihead').innerHTML = `<p class="say">${say}</p><p class="why">${why}</p><div class="stats">
-    <div class="stat"><span class="k">הוצאות</span><span class="v num">${money(Math.round(now.e))}</span>${delta(now.e, avgE, false)}</div>
-    <div class="stat"><span class="k">הכנסות</span><span class="v num">${money(Math.round(now.i))}</span>${delta(now.i, avgI, true)}</div>
-    <div class="stat"><span class="k">נשאר בצד</span><span class="v num ${left >= 0 ? '' : 'bad'}">${money(Math.round(left))}</span>${prev.length ? `<span class="d num ${left - (avgI - avgE) >= 0 ? 'good' : 'bad'}">${money(Math.round(left - (avgI - avgE)), true)}</span>` : '<span class="d meh">—</span>'}</div></div>`;
+    <div class="stat"><span class="k">הוצאות</span><span class="v num" data-roll="in-e" data-int data-v="${Math.round(now.e)}">${money(Math.round(now.e))}</span>${delta(now.e, avgE, false)}</div>
+    <div class="stat"><span class="k">הכנסות</span><span class="v num" data-roll="in-i" data-int data-v="${Math.round(now.i)}">${money(Math.round(now.i))}</span>${delta(now.i, avgI, true)}</div>
+    <div class="stat"><span class="k">נשאר בצד</span><span class="v num ${left >= 0 ? '' : 'bad'}" data-roll="in-l" data-int data-v="${Math.round(left)}">${money(Math.round(left))}</span>${prev.length ? `<span class="d num ${left - (avgI - avgE) >= 0 ? 'good' : 'bad'}">${money(Math.round(left - (avgI - avgE)), true)}</span>` : '<span class="d meh">—</span>'}</div></div>`; rollAll($('#ihead'));
 
   $('#movers').innerHTML = mv.length ? mv.map(x => `<div class="row">${icoBox(x.c.icon, x.c.color)}<div class="grow"><span class="t1">${esc(x.c.name)}</span><span class="t2">ממוצע <span class="num">${money(Math.round(x.avg))}</span></span></div><div style="text-align:end"><div class="num" style="font-weight:600">${money(x.v)}</div><div class="num ${x.d > 0 ? 'bad' : 'good'}" style="font-size:13px;font-weight:600">${money(Math.round(x.d), true)}</div></div></div>`).join('') : '<div class="empty">אין מספיק נתונים להשוואה</div>';
 
@@ -679,7 +738,7 @@ function renderRec() {
 function removeSug(id) {
   const list = ensureRec(), i = list.findIndex(r => r.id === id); if (i < 0) return;
   const [r] = list.splice(i, 1); Store.touch([], true); renderRec();
-  toast(`${r.n} הוסר מהרשימה`, 'ביטול', () => { list.splice(i, 0, r); Store.touch([], true); renderRec(); });
+  toast(`${r.n} הוסר מהרשימה`, 'ביטול', () => { list.splice(i, 0, r); Store.touch([], true); renderRec(); flashIn(`[data-sug="${r.id}"]`); });
 }
 function seriesFromSuggestion(id) {
   const r = recRules().find(x => x.id === id); if (!r) return;
@@ -809,12 +868,16 @@ function render() {
   document.documentElement.classList.remove('homefit');
   if (ui.tab === 'home') renderHome(); else if (ui.tab === 'tx') renderTx(); else if (ui.tab === 'insights') renderInsights(); else renderSettings();
 }
+const TAB_ORDER = ['home', 'tx', 'insights', 'settings'];
 function go(tab) {
-  ui.tab = tab; if (location.hash !== '#' + tab) history.replaceState(null, '', tab === 'home' ? location.pathname + location.search : '#' + tab);
+  const was = ui.tab; ui.tab = tab; if (location.hash !== '#' + tab) history.replaceState(null, '', tab === 'home' ? location.pathname + location.search : '#' + tab);
   render();
   // reset scroll now and again after layout settles (iOS keeps the old offset otherwise)
   const top = toTop;
   top(); requestAnimationFrame(() => requestAnimationFrame(top));
+  if (tab !== was && !RM()) document.querySelector(`.tab[data-tab="${tab}"] svg`)?.animate([{ transform: 'scale(.7) translateY(3px)' }, { transform: 'none' }], { duration: 420, easing: SPRING });
+  const d = TAB_ORDER.indexOf(tab) - TAB_ORDER.indexOf(was), v = $('#v-' + tab);
+  if (d && v && !RM()) { const x = (isLtr() ? 1 : -1) * Math.sign(d) * 36; v.animate([{ transform: `translateX(${x}px)`, opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: EASE }); }
 }
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['tx', 'insights', 'settings', 'home'].includes(h) && h !== ui.tab) { ui.tab = h; render(); } });
 
@@ -864,6 +927,7 @@ function openEntry({ type = 'e', cat = null, tx = null, preset = null } = {}) {
     const shake = () => { const v = el.querySelector('#amtView'); v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake'); };
     const amount = () => Math.round(parseFloat(dr.amt) * 100) / 100 || 0;
     const save = async () => {
+      if (dr._saving) return;
       const a = amount();
       if (!(a > 0)) { shake(); return; }
       if (dr.t !== 'x' && !dr.c) { step = 'cats'; draw(); return; }
@@ -892,11 +956,13 @@ function openEntry({ type = 'e', cat = null, tx = null, preset = null } = {}) {
       S.tx.sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0);
       S.settings.lastAcct = { ...(S.settings.lastAcct || {}), [dr.t]: dr.ac };
       if (dr.t === 'e' && !tx) S.settings.lastDateMode = dr.d === C.billingDate(+S.settings.billingDay, t0) && dr.d !== t0 ? 'bill' : 'today';
+      dr._saving = true;
       Store.touch(months, true);
-      ctx.close(); render();
+      await confirmBtn(el.querySelector('.go'));
+      ctx.close(); render(); if (!tx) flashIn(`[data-tx="${rec.id}"]`);
       const c = rec.c && catById(rec.c);
       if (tx) toast('התנועה עודכנה');
-      else toast(`${rec.t === 'x' ? 'ההעברה נשמרה' : (rec.t === 'e' ? 'נוספה הוצאה' : 'נוספה הכנסה') + ': ' + money(a) + (c ? ' ב' + c.name : '')}`, 'ביטול', () => { S.tx = S.tx.filter(x => x.id !== rec.id); Store.touch([rec.d]); render(); toast('ההוספה בוטלה'); });
+      else toast(`${rec.t === 'x' ? 'ההעברה נשמרה' : (rec.t === 'e' ? 'נוספה הוצאה' : 'נוספה הכנסה') + ': ' + money(a) + (c ? ' ב' + c.name : '')}`, 'ביטול', async () => { await animateOut(`[data-tx="${rec.id}"]`); S.tx = S.tx.filter(x => x.id !== rec.id); Store.touch([rec.d]); render(); toast('ההוספה בוטלה'); });
     };
     const press = k => {
       let s = dr.amt;
@@ -918,7 +984,12 @@ function openEntry({ type = 'e', cat = null, tx = null, preset = null } = {}) {
       if (ds.act === 'del' && sr0) { const scope = await askChoice({ title: 'למחוק חיוב חוזר', body: 'מה למחוק?', danger: true, options: [{ v: 'one', l: 'רק את החיוב הזה' }, { v: 'future', l: 'את החיוב הזה וכל העתידיים' }] }); if (!scope) return; if (scope === 'one') { (sr0.skip = sr0.skip || []).push(tx.sk); S.tx = S.tx.filter(x => x.id !== tx.id); Store.touch([tx.d], true); } else endSeriesAt(sr0, tx, false); ctx.close(); render(); toast(scope === 'one' ? 'החיוב נמחק' : 'הסדרה נמחקה מהחיוב הזה והלאה'); return; }
       if (ds.rep) { dr.n = el.querySelector('#noteIn').value; dr.rep = !dr.rep; return draw(); }
       if (ds.repend) { dr.n = el.querySelector('#noteIn').value; openMenu(b, [{ v: 'none', l: 'ללא תאריך סיום', icon: 'repeat', on: !dr.repEnd }, { v: 'pick', l: dr.repEnd ? 'עד ' + dfShort.format(D(dr.repEnd)) : 'תאריך סיום…', icon: 'calendar-days', on: !!dr.repEnd }], v => { if (v === 'none') { dr.repEnd = null; draw(); } else openCalendar({ title: 'החיוב האחרון', value: dr.repEnd || C.addDays(dr.d, 335), onPick: d => { dr.repEnd = d < dr.d ? dr.d : d; draw(); } }); }); return; }
-      if (ds.act === 'del') { if (await ask({ title: 'למחוק את התנועה?', body: 'אי אפשר לבטל את המחיקה.', ok: 'מחיקה', danger: true })) { S.tx = S.tx.filter(x => x.id !== tx.id); Store.touch([tx.d]); ctx.close(); render(); toast('התנועה נמחקה'); } return; }
+      if (ds.act === 'del') {
+        const old = tx; ctx.close(); await animateOut(`[data-tx="${old.id}"]`);
+        S.tx = S.tx.filter(x => x.id !== old.id); Store.touch([old.d]); render();
+        toast('התנועה נמחקה', 'ביטול', () => { S.tx.push(old); S.tx.sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0); Store.touch([old.d]); render(); flashIn(`[data-tx="${old.id}"]`); });
+        return;
+      }
       if (ds.k) return press(ds.k);
       if (ds.ty) { dr.n = el.querySelector('#noteIn').value; if (dr.t !== ds.ty) { dr.t = ds.ty; dr.c = null; if (dr.t === 'x' && !dr.to) dr.to = S.accts.find(a => !a.arch && a.id !== dr.ac)?.id || null; if (dr.t !== 'e' && dr.d !== t0 && dr.d !== C.addDays(t0, -1)) dr.d = t0; } step = 'keys'; return draw(); }
       if (ds.step) { dr.n = el.querySelector('#noteIn').value; step = ds.step; return draw(); }
@@ -1269,14 +1340,14 @@ function readFile(input, cb) { const f = input.files && input.files[0]; input.va
 // moving between periods: the figures slide in from the side the new period lies on
 const step = dir => {
   const p = curPeriod(); if (p.mode === 'all' || p.mode === 'range') return;
-  ui.anchor = C.shift(p, dir, +S.settings.weekStart).a; ui.sel = null; render();
+  ui.anchor = C.shift(p, dir, +S.settings.weekStart).a; ui.sel = null; ui.noFlip = true; render();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const from = (dir > 0) === isLtr() ? 'swap-r' : 'swap-l';
   for (const el of [$('#pText'), $('#balCard'), $('#pace'), $('#ring'), $('#brk')]) { if (!el) continue; el.classList.remove('swap-l', 'swap-r'); void el.offsetWidth; el.classList.add(from); }
 };
 $('#prevP').onclick = () => step(-1); $('#nextP').onclick = () => step(1);
 $('#goToday').onclick = () => {
-  const dir = curPeriod().from > today() ? -1 : 1; ui.anchor = today(); ui.mode = 'day'; ui.sel = null; render();
+  const dir = curPeriod().from > today() ? -1 : 1; ui.anchor = today(); ui.mode = 'day'; ui.sel = null; ui.noFlip = true; render();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const from = (dir > 0) === isLtr() ? 'swap-r' : 'swap-l';
   for (const el of [$('#pText'), $('#balCard'), $('#ring'), $('#brk')]) { if (!el) continue; el.classList.remove('swap-l', 'swap-r'); void el.offsetWidth; el.classList.add(from); }
@@ -1332,7 +1403,7 @@ $('#ring').addEventListener('focusin', e => { const c = e.target.closest('[data-
 $('#ring').addEventListener('focusout', e => { if (!e.relatedTarget || !e.relatedTarget.closest('[data-cat]')) preview(null); });
 $('#ring').addEventListener('click', e => {
   const seg = e.target.closest('[data-seg]'); if (seg) { ui.sel = ui.sel === seg.dataset.seg ? null : seg.dataset.seg; ui.hov = null; renderHome(); return; }
-  if (e.target.closest('#dcBtn')) { if (ui.sel) ui.sel = null; else ui.dtype = ui.dtype === 'e' ? 'i' : 'e'; renderHome(); return; }
+  if (e.target.closest('#dcBtn')) { const flip = !ui.sel; if (ui.sel) ui.sel = null; else ui.dtype = ui.dtype === 'e' ? 'i' : 'e'; renderHome(); if (flip && !RM()) { $('#dcBtn .k svg')?.animate([{ transform: 'rotate(-180deg) scale(.6)' }, { transform: 'none' }], { duration: 420, easing: SPRING }); $('#dcBtn .v')?.animate([{ transform: 'translateY(6px)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: EASE }); } return; }
   const ad = e.target.closest('[data-addsel]'); if (ad) { openEntry({ type: ui.dtype, cat: ad.dataset.addsel }); return; }
   const c = e.target.closest('[data-cat]'); if (c) { ui.sel = ui.sel === c.dataset.cat ? null : c.dataset.cat; ui.hov = null; renderHome(); document.querySelector(`[data-cat="${c.dataset.cat}"]`)?.focus({ preventScroll: true }); return; }
   const n = e.target.closest('[data-newcat]'); if (n) { openCatEditor(null, n.dataset.newcat); return; }
@@ -1342,17 +1413,28 @@ $('#addExp').onclick = () => openEntry({ type: 'e' });
 $('#addInc').onclick = () => openEntry({ type: 'i' });
 $('#addTr').onclick = () => openEntry({ type: 'x' });
 $('#acctBtn').onclick = () => pickAcct(ui.acct, id => { ui.acct = id; render(); }, 'חשבון', true, ui.balUntil);
+const accAnim = {};
 $('#brk').addEventListener('click', e => {
   const tx = e.target.closest('[data-tx]'); if (tx) { const t = S.tx.find(x => x.id === tx.dataset.tx); if (t) openEntry({ tx: t }); return; }
   const all = e.target.closest('[data-allin]'); if (all) { const p = curPeriod(); ui.f = { q: '', type: ui.dtype, cat: all.dataset.allin, acct: ui.acct || '', from: p.mode === 'all' ? '' : p.from, to: p.mode === 'all' ? '' : p.to }; ui.shown = 120; go('tx'); return; }
   const b = e.target.closest('[data-brk]'); if (!b) return;
   const id = b.dataset.brk; ui.open = ui.open || new Set();
+  const acc = document.getElementById('acc-' + id), run = accAnim[id];
+  if (run && run.closing) { // tapped again while closing: turn around from where it is
+    run.closing = false; run.reverse(); b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); return;
+  }
   if (ui.open.has(id)) {
-    const acc = document.getElementById('acc-' + id);
     b.classList.remove('open'); b.setAttribute('aria-expanded', 'false');
-    if (acc && !matchMedia('(prefers-reduced-motion: reduce)').matches) { acc.style.height = acc.scrollHeight + 'px'; requestAnimationFrame(() => { acc.classList.add('closing'); acc.style.height = '0px'; }); setTimeout(() => { ui.open.delete(id); renderHome(); }, 230); }
-    else { ui.open.delete(id); renderHome(); }
-  } else { ui.open.add(id); renderHome(); document.querySelector(`[data-brk="${id}"]`)?.focus({ preventScroll: true }); }
+    if (!acc || RM()) { ui.open.delete(id); renderHome(); return; }
+    const h = acc.getBoundingClientRect().height; if (run) run.cancel();
+    const a = acc.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 260, easing: EASE, fill: 'forwards' });
+    a.closing = true; accAnim[id] = a;
+    a.onfinish = () => { if (accAnim[id] !== a) return; delete accAnim[id]; if (a.closing) { ui.open.delete(id); renderHome(); } else a.cancel(); };
+  } else {
+    ui.open.add(id); renderHome(); const nb = document.querySelector(`[data-brk="${id}"]`); nb?.focus({ preventScroll: true });
+    const na = document.getElementById('acc-' + id);
+    if (na && !RM()) { const h = na.scrollHeight; const a = na.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 320, easing: EASE }); accAnim[id] = a; a.onfinish = () => { if (accAnim[id] === a) delete accAnim[id]; }; }
+  }
 });
 $('#welcomeImport').onclick = () => $('#fileCsv').click();
 
@@ -1435,6 +1517,49 @@ $('#acctList').addEventListener('click', e => { const b = e.target.closest('[dat
 $('#addAcct').onclick = () => openAcctEditor(null);
 $('#catTypeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { ui.catType = b.dataset.t; renderSettings(); } });
 $('#reorderBtn').onclick = () => { ui.reorder = !ui.reorder; renderSettings(); };
+// 11 · drag tiles to reorder categories (in "סידור" mode); arrows still work
+(() => {
+  const box = $('#catList'); let d = null;
+  box.addEventListener('pointerdown', e => {
+    if (!ui.reorder || e.button > 0 || e.target.closest('button')) return;
+    const tile = e.target.closest('.ctile'); if (!tile) return;
+    const r = tile.getBoundingClientRect();
+    d = { tile, id: tile.querySelector('[data-mv]')?.dataset.mv, x0: e.clientX, y0: e.clientY, ox: r.left, oy: r.top, moved: false };
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove', e => {
+    if (!d) return;
+    const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+    if (!d.moved) { if (Math.hypot(dx, dy) < 6) return; d.moved = true; d.tile.classList.add('lift'); navigator.vibrate?.(8); }
+    // follow the finger from wherever the tile now sits in the grid
+    const r = d.tile.getBoundingClientRect(), cur = new DOMMatrix(getComputedStyle(d.tile).transform);
+    const baseX = r.left - cur.m41, baseY = r.top - cur.m42;
+    d.tile.style.transform = `translate(${d.ox + dx - baseX}px,${d.oy + dy - baseY}px) scale(1.08)`;
+    // hit-test against where tiles really sit in the grid (ignore their glide animations)
+    const slot = t => { const r = t.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(t).transform); return { left: r.left - m.m41, top: r.top - m.m42, right: r.right - m.m41, bottom: r.bottom - m.m42 }; };
+    const tiles = [...box.querySelectorAll('.ctile')];
+    const over = tiles.find(t => { if (t === d.tile) return false; const q = slot(t); return e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom; });
+    if (!over) return;
+    const first = new Map(tiles.map(t => [t, slot(t)]));
+    box.insertBefore(d.tile, tiles.indexOf(over) > tiles.indexOf(d.tile) ? over.nextSibling : over);
+    if (!RM()) tiles.forEach(t => { if (t === d.tile) return; const a = first.get(t); t.getAnimations().forEach(x => x.cancel()); const b = t.getBoundingClientRect(); if (a.left !== b.left || a.top !== b.top) t.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: 'none' }], { duration: 240, easing: EASE }); });
+    const r2 = d.tile.getBoundingClientRect(), c2 = new DOMMatrix(getComputedStyle(d.tile).transform);
+    d.tile.style.transform = `translate(${d.ox + dx - (r2.left - c2.m41)}px,${d.oy + dy - (r2.top - c2.m42)}px) scale(1.08)`;
+  });
+  const end = () => {
+    if (!d) return; const { tile, moved } = d; d = null; if (!moved) return;
+    const order = [...box.querySelectorAll('[data-mv][data-d="-1"]')].map(b => b.dataset.mv);
+    const others = S.cats.filter(c => c.type !== ui.catType), mine = order.map(id => S.cats.find(c => c.id === id)).filter(Boolean);
+    const out = []; let k = 0; for (const c of S.cats) out.push(c.type === ui.catType ? mine[k++] : c);
+    S.cats = out.length === S.cats.length && mine.length + others.length === S.cats.length ? out : S.cats;
+    const r = tile.getBoundingClientRect();
+    tile.classList.remove('lift'); tile.style.transform = '';
+    const r2 = tile.getBoundingClientRect();
+    if (!RM()) tile.animate([{ transform: `translate(${r.left - r2.left}px,${r.top - r2.top}px) scale(1.08)` }, { transform: 'none' }], { duration: 300, easing: SPRING });
+    Store.touch([], true); setTimeout(renderSettings, RM() ? 0 : 300);
+  };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+})();
 $('#catList').addEventListener('click', e => {
   const m = e.target.closest('[data-mv]');
   if (m) { const list = S.cats.filter(c => c.type === ui.catType), i = list.findIndex(c => c.id === m.dataset.mv), j = i + +m.dataset.d; const a = S.cats.indexOf(list[i]), b = S.cats.indexOf(list[j]); [S.cats[a], S.cats[b]] = [S.cats[b], S.cats[a]]; Store.touch([], true); renderSettings(); $(`[data-mv="${m.dataset.mv}"][data-d="${m.dataset.d}"]`)?.focus(); return; }
