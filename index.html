@@ -77,6 +77,13 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;scrollbar-width:none}
 *{scrollbar-width:none}
+/* 06 · mouse spotlight (computers with a mouse only) */
+@media (hover:hover) and (pointer:fine){
+  :is(.group,.brkcard,.hero,.ihead,.btile,.ctiles){position:relative;isolation:isolate}
+  :is(.group,.brkcard,.hero,.ihead,.btile,.ctiles)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+    background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--tint) 16%,transparent),transparent 70%)}
+  :is(.group,.brkcard,.hero,.ihead,.btile,.ctiles).lit::before{opacity:1}
+}
 .btn.go.done{background:var(--green)!important;color:#fff!important;box-shadow:none;animation:goPop .42s cubic-bezier(.34,1.45,.64,1)}
 .btn.go.done .ok{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:ckDraw .3s .06s ease-out forwards}
 @keyframes goPop{0%{transform:scale(.95)}55%{transform:scale(1.035)}100%{transform:none}}

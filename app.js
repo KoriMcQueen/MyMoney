@@ -433,6 +433,24 @@ function rollTo(el, v, fmt) {
   for (const ev of ['pointerup', 'pointercancel', 'dragstart']) document.addEventListener(ev, release, { passive: true });
   document.addEventListener('pointermove', e => { if (cur && !cur.contains(document.elementFromPoint(e.clientX, e.clientY))) release(); }, { passive: true });
 })();
+// 05 + 06 · mouse only: magnetic buttons and a soft spotlight that follows the cursor over cards
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const MAG = '.fb, .tr, .gotoday, .btn.primary, .pnav>button, .qmark', SPOT = '.group, .brkcard, .hero, .ihead, .btile, .ctiles';
+  let mag = null, lit = null;
+  const unmag = () => { if (!mag) return; const el = mag; mag = null; el.animate([{ translate: el.style.translate || '0 0' }, { translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(.34,1.6,.64,1)' }); el.style.translate = ''; };
+  document.addEventListener('mousemove', e => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // magnetic: pull toward the cursor when it is near, up to 8px
+    const near = still ? null : [...document.querySelectorAll(MAG)].find(el => { if (!el.offsetParent) return false; const r = el.getBoundingClientRect(), pad = 24; return e.clientX > r.left - pad && e.clientX < r.right + pad && e.clientY > r.top - pad && e.clientY < r.bottom + pad; });
+    if (near !== mag) unmag();
+    if (near) { mag = near; const r = near.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, k = Math.min(8, r.width * .12); const dx = (e.clientX - cx) / (r.width / 2 + 24), dy = (e.clientY - cy) / (r.height / 2 + 24); near.style.translate = `${(dx * k).toFixed(1)}px ${(dy * k).toFixed(1)}px`; }
+    // spotlight
+    const card = e.target.closest?.(SPOT);
+    if (card !== lit) { lit?.classList.remove('lit'); lit = card; card?.classList.add('lit'); }
+    if (card) { const r = card.getBoundingClientRect(); card.style.setProperty('--mx', (e.clientX - r.left) + 'px'); card.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+  }, { passive: true });
+  document.addEventListener('mouseleave', () => { unmag(); lit?.classList.remove('lit'); lit = null; });
+}
 // motion helpers (all skip when the phone asks for reduced motion)
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE = 'cubic-bezier(.2,.9,.25,1)', SPRING = 'cubic-bezier(.34,1.45,.64,1)';
