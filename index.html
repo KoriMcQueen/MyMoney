@@ -13,7 +13,7 @@
 <meta name="claude:search" content="MyMoney: אפליקציה אישית למעקב הוצאות והכנסות בעברית, בסגנון Monefy ו-iOS. מוסיפים הוצאה או הכנסה בשתיים-שלוש נגיעות, רואים טבעת קטגוריות לפי חודש, שבוע או שנה, מחפשים ומסננים תנועות, ומקבלים הצעות לתקציב והשוואה בין חודשים. כוללת ייבוא וייצוא של קובצי CSV ממונפי וגיבוי. Expense tracker, budget app, personal finance, Monefy-style, Hebrew RTL and English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=IBM+Plex+Sans:wght@500;600;700&family=Frank+Ruhl+Libre:wght@500;700&family=Bellefair&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 /* graphite + emerald: neutral ground, colour only where it means money */
@@ -40,13 +40,35 @@
 --hero:linear-gradient(165deg,#FFFDFA 0%,#EEE9DC 100%)}
 :root[data-pal=sage][data-mode=dark]{--hero:linear-gradient(165deg,#3A392D 0%,#27261F 55%,#1C1B17 100%)}
 :root[data-pal=mint]{
---bg:light-dark(#FAFAF4,#121312);--card:light-dark(#FFFFFF,#1D1E1C);--card2:light-dark(#EEF3EF,#272926);
+--bg:light-dark(#FAFAF4,#141413);--card:light-dark(#FFFFFF,#1F1E1D);--card2:light-dark(#EEF3EF,#292826);
 --fill:light-dark(rgba(20,20,19,.06),rgba(250,250,244,.08));--ink:light-dark(#141413,#FAFAF4);--ink2:light-dark(#635E5A,#B8B5B0);--ink3:light-dark(#A29E99,#6A6764);
 --sep:light-dark(rgba(20,20,19,.09),rgba(250,250,244,.09));--line:light-dark(rgba(20,20,19,.06),rgba(250,250,244,.06));
 --tint:light-dark(#3C7A66,#A6D3C2);--brand:#8FC2AF;--green:light-dark(#2F7A5D,#8FD0B3);--red:light-dark(#BF423C,#F08A82);
 --glass:light-dark(rgba(250,250,244,.8),rgba(20,20,19,.78));--segon:light-dark(#FFFFFF,#2C3532);--fabp:#3F8C73;--fabm:#D0524A;
 --hero:linear-gradient(165deg,#FFFFFF 0%,#D4E6DF 100%)}
 :root[data-pal=mint][data-mode=dark]{--hero:linear-gradient(165deg,#25352F 0%,#1A221F 55%,#151615 100%)}
+/* each set has its own character, not just its own colours */
+:root[data-pal=sage]{--r:12px;--rl:18px;--fdisp:"Frank Ruhl Libre",Georgia,serif}
+:root[data-pal=mint]{--r:20px;--rl:30px;--fdisp:"Bellefair","Frank Ruhl Libre",Georgia,serif}
+:root:is([data-pal=sage],[data-pal=mint]) :is(.hv,.pnav h2,.dc .v,.sh h3,.gh2 h3,.ihead .say){font-family:var(--fdisp);letter-spacing:-.01em}
+:root[data-pal=sage] :is(.hv,.dc .v){font-weight:500}
+:root[data-pal=mint] :is(.hv,.pnav h2,.dc .v,.sh h3,.gh2 h3,.ihead .say){font-weight:400}
+:root[data-pal=mint] .hv{font-size:clamp(40px,12.5vw,52px);letter-spacing:0}
+:root[data-pal=mint][data-mode=dark] :is(.hero,.ihead)::after{background:radial-gradient(closest-side,rgba(212,230,223,.16),transparent)}
+:root[data-pal=mint] .ihead .say{font-size:25px}
+/* balance card: sage = deep olive, mint = sea-glass */
+:root[data-pal=sage] :is(.hero,.ihead){background:linear-gradient(160deg,#5B5A45 0%,#3E3D2F 55%,#2C2B22 100%);--ink:#F5F1E8;--ink2:#CFC9B6;--ink3:#A39E8A;--line:rgba(245,241,232,.14);--fill:rgba(245,241,232,.1);--sep:rgba(245,241,232,.16);--green:#B9D39F;--red:#F3A08C;color:var(--ink)}
+:root[data-pal=sage] :is(.hero,.ihead)::after{background:radial-gradient(closest-side,rgba(158,124,93,.35),transparent)}
+:root[data-pal=mint] :is(.hero,.ihead){background:linear-gradient(160deg,#E3F0EB 0%,#C9DFD6 100%);--ink:#141413;--ink2:#4F5A56;--ink3:#7D8783;--line:rgba(20,20,19,.08);--fill:rgba(20,20,19,.06);--sep:rgba(20,20,19,.1);--green:#2F7A5D;--red:#B8433D;color:var(--ink)}
+:root[data-pal=mint][data-mode=dark] :is(.hero,.ihead){background:linear-gradient(160deg,#3A3835 0%,#272523 60%,#1C1B1A 100%);--ink:#FAFAF4;--ink2:#C3BFB9;--ink3:#8A8580;--line:rgba(255,255,255,.1);--fill:rgba(255,255,255,.08);--sep:rgba(255,255,255,.12);--green:#9FDDC2;--red:#F49A92}
+:root[data-pal=sage] .hero #balV.neg,:root[data-pal=sage] .hero #balNote b.neg{color:#F3A08C}
+:root[data-pal=mint] .hero #balV.neg,:root[data-pal=mint] .hero #balNote b.neg{color:var(--red)}
+/* category colours follow the set: earthy for sage, soft pastel for mint */
+:root[data-pal=sage] :is(.ic,#ring svg,.btile svg,.rcats .ic){filter:saturate(.55) sepia(.28) brightness(.97)}
+:root[data-pal=mint] :is(.ic,#ring svg,.btile svg,.rcats .ic){filter:saturate(.62) brightness(1.06)}
+/* cards: sage uses hairlines instead of shadows, mint floats softly */
+:root[data-pal=sage] :is(.group,.brkcard,.blk>.group){box-shadow:inset 0 0 0 1px var(--sep)}
+:root[data-pal=mint] :is(.group,.brkcard){box-shadow:0 8px 24px rgba(60,122,102,.08)}
 .pals{display:flex;gap:10px}
 .pals button{display:grid;justify-items:center;gap:5px;font-size:12px;color:var(--ink2);padding:2px 2px 0;min-width:56px}
 .pals i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50% 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
